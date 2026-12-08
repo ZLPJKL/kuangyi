@@ -65,8 +65,8 @@
     <Resource Include="assets\app.ico" LogicalName="assets/app.ico" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="免责声明.txt" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="DeepL注册及使用教程.txt" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="LibreTranslate自建教程.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\docs\免责声明.txt" Link="免责声明.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\docs\DeepL注册及使用教程.txt" Link="DeepL注册及使用教程.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\docs\LibreTranslate自建教程.txt" Link="LibreTranslate自建教程.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -332,7 +332,7 @@ public partial class App : System.Windows.Application
 			catch (Exception ex)
 			{
 				AppLog.Error("disclaimer dialog failed", ex);
-				System.Windows.MessageBox.Show("无法显示免责声明，程序将退出。请检查 程序\\免责声明.txt 是否存在。", "框译", MessageBoxButton.OK, MessageBoxImage.Hand);
+				System.Windows.MessageBox.Show("无法显示免责声明，程序将退出。请检查 免责声明.txt 是否存在。", "框译", MessageBoxButton.OK, MessageBoxImage.Hand);
 				Shutdown();
 				return;
 			}
