@@ -93,17 +93,6 @@ OCR 和离线翻译在本机完成。在线翻译默认关闭；日志不记录�
 - [更新日志](CHANGELOG.md)
 - [第三方组件与模型许可](THIRD-PARTY-NOTICES.md)
 
-## 已知限制
-
-- 需要 Windows 10 2004+ 或 Windows 11，x64。
-- 日/韩/俄 OCR 依赖 Windows 系统语言包。
-- 竖排日文使用旋转识别，不是专用排版引擎。
-- 暂未提供安装器、代码签名和自动更新。
-
-## 参与贡献
-
-欢迎提交 Issue 和 Pull Request，提交前请先看 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
 ## 许可证
 
 代码采用 [MIT](LICENSE)。模型和第三方组件遵循各自许可证，再分发时请保留 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。

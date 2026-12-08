@@ -78,17 +78,6 @@ OCR and offline translation run locally. Online translation is disabled by defau
 - [Third-party notices](THIRD-PARTY-NOTICES.md)
 - [Changelog](CHANGELOG.md)
 
-## Known limitations
-
-- Windows 10 2004+ or Windows 11, x64.
-- Japanese/Korean/Russian OCR depends on Windows language packs.
-- Vertical Japanese uses rotated OCR, not a dedicated vertical layout engine.
-- No installer, code signing, or auto-update yet.
-
-## Contributing
-
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
 ## License
 
 MIT for the code. Models and third-party components follow their own licenses; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
