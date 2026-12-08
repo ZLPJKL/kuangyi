@@ -19,58 +19,6 @@ namespace KuangYi.App.Services;
 
 public sealed class OcrService
 {
-	private readonly record struct ScriptCounts(int Han, int Kana, int Hangul, int Cyrillic, int Latin, int Other)
-	{
-		public static ScriptCounts Analyze(string text)
-		{
-			int num = 0;
-			int num2 = 0;
-			int num3 = 0;
-			int num4 = 0;
-			int num5 = 0;
-			int num6 = 0;
-			foreach (char c in text)
-			{
-				if (!char.IsWhiteSpace(c) && !char.IsPunctuation(c) && !char.IsSymbol(c) && !char.IsDigit(c))
-				{
-					if (InRange(c, 19968, 40959) || InRange(c, 13312, 19903))
-					{
-						num++;
-					}
-					else if (InRange(c, 12352, 12543))
-					{
-						num2++;
-					}
-					else if (InRange(c, 44032, 55203) || InRange(c, 4352, 4607))
-					{
-						num3++;
-					}
-					else if (InRange(c, 1024, 1279))
-					{
-						num4++;
-					}
-					else if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || InRange(c, 192, 591))
-					{
-						num5++;
-					}
-					else
-					{
-						num6++;
-					}
-				}
-			}
-			return new ScriptCounts(num, num2, num3, num4, num5, num6);
-		}
-
-		private static bool InRange(char c, int from, int to)
-		{
-			if (c >= from)
-			{
-				return c <= to;
-			}
-			return false;
-		}
-	}
 
 	public IReadOnlyList<string> AvailableLanguageTags => OcrEngine.AvailableRecognizerLanguages.Select((Language l) => l.LanguageTag).ToList();
 
@@ -159,7 +107,7 @@ public sealed class OcrService
 				}
 				string code = CodeOf(tag);
 				List<string> lines = (from l in ocrResult.Lines
-					select CleanLine(l.Text.Trim(), code) into l
+					select OcrTextNormalizer.CleanLine(l.Text.Trim(), code) into l
 					where l.Length > 0
 					select l).ToList();
 				List<string> list2 = BuildParagraphs(ocrResult.Lines, code);
@@ -491,7 +439,7 @@ public sealed class OcrService
 		List<(string, double, double)> list = new List<(string, double, double)>();
 		foreach (OcrLine line in lines)
 		{
-			string text = CleanLine(line.Text.Trim(), code);
+			string text = OcrTextNormalizer.CleanLine(line.Text.Trim(), code);
 			if (text.Length == 0)
 			{
 				continue;
@@ -535,7 +483,7 @@ public sealed class OcrService
 		{
 			if (list4.Count > 0 && item.Item2 - num5 > num4)
 			{
-				list3.Add(JoinLines(list4));
+				list3.Add(OcrTextNormalizer.JoinLines(list4));
 				list4.Clear();
 			}
 			list4.Add(item.Item1);
@@ -543,154 +491,15 @@ public sealed class OcrService
 		}
 		if (list4.Count > 0)
 		{
-			list3.Add(JoinLines(list4));
+			list3.Add(OcrTextNormalizer.JoinLines(list4));
 		}
 		return list3.Where((string p) => p.Length > 0).ToList();
 	}
 
-	private static string CleanLine(string text, string code)
-	{
-		if (!(code == "ja") && !(code == "zh"))
-		{
-			return text;
-		}
-		return RemoveCjkSpaces(text);
-	}
-
-	private static string RemoveCjkSpaces(string text)
-	{
-		if (text.IndexOf(' ') < 0)
-		{
-			return text;
-		}
-		StringBuilder stringBuilder = new StringBuilder(text.Length);
-		for (int i = 0; i < text.Length; i++)
-		{
-			if (text[i] == ' ' && i > 0 && i + 1 < text.Length)
-			{
-				char c = text[i - 1];
-				char c2 = text[i + 1];
-				if (IsCjk(c) && IsCjk(c2))
-				{
-					continue;
-				}
-			}
-			stringBuilder.Append(text[i]);
-		}
-		return stringBuilder.ToString();
-	}
-
-	private static bool IsCjk(char c)
-	{
-		if ((c < '\u3040' || c > 'ヿ') && (c < '㐀' || c > '䶿') && (c < '一' || c > '鿿') && (c < '\u3000' || c > '〿'))
-		{
-			if (c >= '\uff00')
-			{
-				return c <= '\uffef';
-			}
-			return false;
-		}
-		return true;
-	}
-
-	private static string JoinLines(IReadOnlyList<string> lines)
-	{
-		StringBuilder stringBuilder = new StringBuilder();
-		foreach (string line in lines)
-		{
-			if (stringBuilder.Length > 0 && NeedsSpace(stringBuilder[stringBuilder.Length - 1], line[0]))
-			{
-				stringBuilder.Append(' ');
-			}
-			stringBuilder.Append(line);
-		}
-		return stringBuilder.ToString();
-	}
-
-	private static bool NeedsSpace(char left, char right)
-	{
-		if (!IsAsciiWordChar(left))
-		{
-			return IsAsciiWordChar(right);
-		}
-		return true;
-	}
-
-	private static bool IsAsciiWordChar(char c)
-	{
-		switch (c)
-		{
-		case '0':
-		case '1':
-		case '2':
-		case '3':
-		case '4':
-		case '5':
-		case '6':
-		case '7':
-		case '8':
-		case '9':
-		case 'A':
-		case 'B':
-		case 'C':
-		case 'D':
-		case 'E':
-		case 'F':
-		case 'G':
-		case 'H':
-		case 'I':
-		case 'J':
-		case 'K':
-		case 'L':
-		case 'M':
-		case 'N':
-		case 'O':
-		case 'P':
-		case 'Q':
-		case 'R':
-		case 'S':
-		case 'T':
-		case 'U':
-		case 'V':
-		case 'W':
-		case 'X':
-		case 'Y':
-		case 'Z':
-		case 'a':
-		case 'b':
-		case 'c':
-		case 'd':
-		case 'e':
-		case 'f':
-		case 'g':
-		case 'h':
-		case 'i':
-		case 'j':
-		case 'k':
-		case 'l':
-		case 'm':
-		case 'n':
-		case 'o':
-		case 'p':
-		case 'q':
-		case 'r':
-		case 's':
-		case 't':
-		case 'u':
-		case 'v':
-		case 'w':
-		case 'x':
-		case 'y':
-		case 'z':
-			return true;
-		default:
-			return false;
-		}
-	}
 
 	private static (double Value, bool Confident) Score(string text, string availableTag)
 	{
-		ScriptCounts scriptCounts = ScriptCounts.Analyze(text);
+		OcrTextNormalizer.ScriptCounts scriptCounts = OcrTextNormalizer.ScriptCounts.Analyze(text);
 		int num = scriptCounts.Han + scriptCounts.Kana + scriptCounts.Hangul + scriptCounts.Cyrillic + scriptCounts.Latin;
 		if (num == 0)
 		{

@@ -1,5 +1,12 @@
 # 更新日志
 
+## 1.2.9 — 2026-12-09
+
+- 版本号收敛到 `KuangYi.Core.BuildVersion` 一处，`KuangYi.App` 与 `KuangYi.Core` 不再各写一份，发版只改一个文件。
+- OCR 文本规整（中日韩空格清理、跨行拼接、脚本统计）从 `KuangYi.App` 提到 `KuangYi.Core.Services.OcrTextNormalizer`，自测从 65 项增加到 83 项。识别行为未变。
+- 新增 `Directory.Build.props`，统一 `LangVersion`、`Nullable`、`ImplicitUsings` 与 `Deterministic`。
+- 同一张 2560×1600 截图的 6 组语言探测输出与 1.2.8 逐字节一致。
+
 ## 1.2.8 — 2026-12-09
 
 - OCR 提前收敛：图像变体与语言引擎的组合一旦出现可信结果就结束后续尝试，不再把所有组合跑满。

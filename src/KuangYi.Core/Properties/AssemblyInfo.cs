@@ -5,8 +5,8 @@ using System.Runtime.Versioning;
 
 [assembly: AssemblyCompany("KuangYi.Core")]
 [assembly: AssemblyConfiguration("Release")]
-[assembly: AssemblyFileVersion("1.2.8.0")]
-[assembly: AssemblyInformationalVersion("1.2.8")]
+[assembly: AssemblyFileVersion(KuangYi.Core.BuildVersion.Number4)]
+[assembly: AssemblyInformationalVersion(KuangYi.Core.BuildVersion.Number)]
 [assembly: AssemblyProduct("KuangYi.Core")]
 [assembly: AssemblyTitle("KuangYi.Core")]
-[assembly: AssemblyVersion("1.2.8.0")]
+[assembly: AssemblyVersion(KuangYi.Core.BuildVersion.Number4)]

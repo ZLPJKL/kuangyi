@@ -245,6 +245,28 @@ Check("长文标题和正文分开",
     TextFormatter.Reflow("日本語\n\n題目：未来に向けた協力\n\n現代世界において、\n各国は特色を持つ。", "ja")
     == "日本語\n\n題目：未来に向けた協力\n\n現代世界において、各国は特色を持つ。");
 
+Section("OcrTextNormalizer");
+Check("中文去词间空格", OcrTextNormalizer.RemoveCjkSpaces("你 好 世 界") == "你好世界");
+Check("中文标点前后不加空格", OcrTextNormalizer.RemoveCjkSpaces("框 选，翻 译。") == "框选，翻译。");
+Check("英文空格保留", OcrTextNormalizer.RemoveCjkSpaces("Hello world") == "Hello world");
+Check("中英混排只去汉字间空格", OcrTextNormalizer.RemoveCjkSpaces("你 好 Hello 世 界") == "你好 Hello 世界");
+Check("CleanLine 对英文原样返回", OcrTextNormalizer.CleanLine("你 好", "en") == "你 好");
+Check("CleanLine 中文生效", OcrTextNormalizer.CleanLine("你 好", "zh") == "你好");
+Check("CleanLine 日文生效", OcrTextNormalizer.CleanLine("こ ん に ち は", "ja") == "こんにちは");
+Check("JoinLines 英文补空格", OcrTextNormalizer.JoinLines(new[] { "Hello", "world" }) == "Hello world");
+Check("JoinLines 中文不补空格", OcrTextNormalizer.JoinLines(new[] { "这是", "两行" }) == "这是两行");
+Check("JoinLines 中文标点后不补空格", OcrTextNormalizer.JoinLines(new[] { "你好。", "再见" }) == "你好。再见");
+Check("NeedsSpace 两侧都是字母", OcrTextNormalizer.NeedsSpace('a', 'b'));
+Check("NeedsSpace 汉字之间不补", !OcrTextNormalizer.NeedsSpace('中', '文'));
+Check("IsCjk 假名与汉字", OcrTextNormalizer.IsCjk('あ') && OcrTextNormalizer.IsCjk('中'));
+Check("IsCjk 拉丁字母不算", !OcrTextNormalizer.IsCjk('A'));
+
+var scriptCounts = OcrTextNormalizer.ScriptCounts.Analyze("中文abc Привет 123");
+Check("脚本统计-汉字 2", scriptCounts.Han == 2, scriptCounts.ToString());
+Check("脚本统计-拉丁 3", scriptCounts.Latin == 3, scriptCounts.ToString());
+Check("脚本统计-西里尔 6", scriptCounts.Cyrillic == 6, scriptCounts.ToString());
+Check("脚本统计-数字与空格不计入其他", scriptCounts.Other == 0, scriptCounts.ToString());
+
 Console.WriteLine();
 Console.WriteLine($"passed={passed} failed={failures.Count}");
 if (failures.Count > 0)
