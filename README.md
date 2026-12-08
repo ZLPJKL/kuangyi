@@ -35,38 +35,6 @@
 - 翻译缓存、可编辑术语表、CSV 导入导出、历史记录和收藏。
 - 首次启动向导、离线模型下载、数据清理和设置导入导出。
 
-## 快速开始
-
-### 运行
-
-下载并解压程序本体和语言包到同一目录，双击 `框译.exe`。
-
-### 构建
-
-```powershell
-git clone https://github.com/ZLPJKL/kuangyi.git
-cd kuangyi
-dotnet restore KuangYi.sln
-dotnet build KuangYi.sln -c Release
-dotnet run --project src/KuangYi.App
-```
-
-### 测试
-
-```powershell
-dotnet run --project tests/KuangYi.Tests -c Release
-```
-
-### 离线模型
-
-模型不包含在 Git 仓库中。发布版可直接下载 `KuangYi-models.zip`；源码构建可运行：
-
-```powershell
-pwsh -File scripts/download-models.ps1
-```
-
-模型说明、来源和许可证见 [docs/离线模型.md](docs/离线模型.md)。
-
 ## 数据与隐私
 
 数据目录：`%LOCALAPPDATA%\KuangYi\`

@@ -25,35 +25,6 @@ Unzip the application into any folder; unzip `KuangYi-models.zip` into its `bin`
 - Translation cache, editable glossary with CSV import/export, history and favorites.
 - First-run wizard, offline model downloader, local data cleanup and settings export/import.
 
-## Quick start
-
-1. Download and unzip the application into a folder.
-2. Unzip `KuangYi-models.zip` into its `bin` folder, so `bin\models` sits next to `bin\KuangYi.exe`.
-3. Run `框译.exe`.
-4. Press `F2`, select a region, and wait for the result.
-
-## Build
-
-```powershell
-git clone https://github.com/ZLPJKL/kuangyi.git
-cd kuangyi
-dotnet restore KuangYi.sln
-dotnet build KuangYi.sln -c Release
-dotnet run --project src/KuangYi.App
-```
-
-Run tests:
-
-```powershell
-dotnet run --project tests/KuangYi.Tests -c Release
-```
-
-Models are not stored in Git. Download `KuangYi-models.zip` or run:
-
-```powershell
-pwsh -File scripts/download-models.ps1
-```
-
 ## Data and privacy
 
 Data is stored in `%LOCALAPPDATA%\KuangYi\`:
