@@ -1,0 +1,49 @@
+框译 v1.3.1 · 安装说明
+================================
+
+一、完整版（已含语言包）
+
+1. 解压整个文件夹；
+2. 双击「框译.exe」；
+3. 第一次启动点“我已知悉”。
+
+目录结构：
+
+   框译.exe
+   免责声明.txt
+   启动说明.txt
+   DeepL注册及使用教程.txt
+   LibreTranslate自建教程.txt
+   离线模型说明.md
+   第三方组件与模型许可.md
+   LICENSE.txt
+   CHANGELOG.md
+   bin\
+     KuangYi.exe
+     *.dll
+     models\
+       en-zh\
+       zh-en\
+       ...
+
+二、分离版（程序本体 + 离线语言包）
+
+1. 先解压「程序本体」到任意文件夹；
+2. 再解压「离线语言包」到同一个文件夹；
+3. 语言包会生成 bin\models；
+4. 确认路径：
+
+   bin\KuangYi.exe
+   bin\models\en-zh\
+
+5. 双击根目录的「框译.exe」。
+
+三、注意事项
+
+- 不要只移动 bin\KuangYi.exe，必须保留整个 bin 文件夹；
+- 不要随意改名 bin、models；
+- 没有 bin\models 时程序能打开，但离线翻译不可用；
+- 日/韩/俄 OCR 需要在 Windows 里安装对应语言包；
+- 程序未签名，SmartScreen 提示时选择“更多信息 → 仍要运行”；
+- 本程序是绿色版，不需要安装，删除文件夹即可卸载（设置和历史在
+  %LOCALAPPDATA%\KuangYi，如需彻底清除请一并删除）。

@@ -164,6 +164,7 @@
                                     <TextBox Name="ApiKeyBox" />
                                     <TextBlock Name="ProviderHintText" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,4,0,0" Text="DeepL 免费版每月约 50 万字符，需到 deepl.com 注册 API Key；密钥通常以 :fx 结尾。DeepL 不可达时会自动回退本地模型。" />
                                     <Button Name="DeepLTutorialButton" Content="查看 DeepL 注册及使用教程" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,6,0,0" Visibility="Collapsed" Click="OpenDeepLTutorial_Click" />
+                                    <Button Name="LibreTutorialButton" Content="查看 LibreTranslate 自建教程" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,6,0,0" Visibility="Collapsed" Click="OpenLibreTutorial_Click" />
                                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                         <Button Name="TestOnlineButton" Content="测试连接" Style="{StaticResource GhostButton}" Click="TestOnline_Click" />
                                         <TextBlock Name="TestOnlineText" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="360" />

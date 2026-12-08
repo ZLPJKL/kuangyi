@@ -1,0 +1,36 @@
+框译 v1.3.1 · 目录说明
+================================
+
+框译.exe          启动器，双击这个
+bin\              程序本体：KuangYi.exe、DLL、运行库和 models
+
+如果你拿到的是完整目录（不是从 Release 下载的 zip），也会看到：
+
+源码\             源码仓库（含 .git，可继续更新 GitHub）
+发行包\           分享用 ZIP：程序本体、离线语言包、SHA256 校验
+
+说明文档：
+  启动说明.txt
+  安装说明.txt
+  术语表说明.txt
+  免责声明.txt
+  DeepL注册及使用教程.txt
+  LibreTranslate自建教程.txt
+  离线模型说明.md
+  第三方组件与模型许可.md
+  LICENSE.txt
+  CHANGELOG.md
+
+数据位置：
+  %LOCALAPPDATA%\KuangYi\
+    settings.json        设置
+    history.db           历史
+    translation-cache.db 翻译缓存
+    glossary.txt         术语表
+    logs\                日志
+    models\              模型回退目录
+
+注意：
+- 不要单独移动 bin\KuangYi.exe，启动器依赖整个 bin 文件夹。
+- 源码/发行包不是运行必需；只使用软件时保留 框译.exe、bin 和说明即可。
+- 设置和 API Key 不在本文件夹内。

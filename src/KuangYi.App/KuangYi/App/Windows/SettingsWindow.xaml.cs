@@ -191,6 +191,7 @@ public partial class SettingsWindow : Window, IComponentConnector
 		ApiKeyBox.IsEnabled = flag && (flag2 | flag3);
 		ProviderHintText.Visibility = ((!flag3) ? Visibility.Collapsed : Visibility.Visible);
 		DeepLTutorialButton.Visibility = ((!flag3) ? Visibility.Collapsed : Visibility.Visible);
+		LibreTutorialButton.Visibility = ((!flag2) ? Visibility.Collapsed : Visibility.Visible);
 		TestOnlineButton.IsEnabled = flag;
 		EndpointLabel.Opacity = (EndpointBox.IsEnabled ? 1.0 : 0.45);
 		ApiKeyLabel.Opacity = (ApiKeyBox.IsEnabled ? 1.0 : 0.45);
@@ -600,6 +601,27 @@ public partial class SettingsWindow : Window, IComponentConnector
 		catch (Exception ex)
 		{
 			ShowError("无法打开 DeepL 教程：" + ex.Message);
+		}
+	}
+
+	private void OpenLibreTutorial_Click(object sender, RoutedEventArgs e)
+	{
+		try
+		{
+			string text = Path.Combine(AppContext.BaseDirectory, "LibreTranslate自建教程.txt");
+			if (!File.Exists(text))
+			{
+				ShowError("未找到 LibreTranslate 教程文件：" + text);
+				return;
+			}
+			Process.Start(new ProcessStartInfo(text)
+			{
+				UseShellExecute = true
+			});
+		}
+		catch (Exception ex)
+		{
+			ShowError("无法打开 LibreTranslate 教程：" + ex.Message);
 		}
 	}
 
