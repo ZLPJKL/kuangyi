@@ -53,6 +53,26 @@ restore → build → KuangYi.Tests
 它**故意锁定 .NET Framework 4.0 与 C# 7.3**：这是 Win10/11 自带的运行时，不需要用户另装。
 不要把它「升级」到 net10.0——那样启动器会变成唯一的前置依赖，自包含发布也就失去意义了。
 
+## 发版
+
+1. 改 `src/KuangYi.Core/Properties/BuildVersion.cs` 的版本号，补 `CHANGELOG.md` 与
+   `docs/release-notes-vX.Y.Z.md`（发布说明就是 Release 正文）。
+2. 打包：
+
+   ```pwsh
+   pwsh scripts/package-release.ps1 -ModelsZip "..\发行包\KuangYi-models.zip"
+   ```
+
+3. 推 `main` 与 tag，建 Release，挂 `KuangYi-vX.Y.Z-win-x64.zip` 和 `SHA256SUMS.txt`。
+
+**离线语言包只在模型真的变了才更新。** 不要把 1.16 GB 的模型包往每个版本重复上传：
+它固定在 tag 为 `models` 的那个 Release 里（程序的「下载离线语言包」会先查最新版、
+再扫最近 10 个 Release、最后回落到这个固定地址）。只有 SHA256 变化时才替换那一个文件，
+并同步更新该 Release 的 `SHA256SUMS.txt`。
+
+普通版本的 `SHA256SUMS.txt` 里仍然列出模型包的哈希（`-ModelsZip` 只是算哈希、不上传），
+这样用户从固定 Release 取模型后，也能和版本内的校验文件对上。
+
 ## 模型与许可证
 
 模型和第三方组件遵循各自许可证，见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。

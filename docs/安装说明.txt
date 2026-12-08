@@ -29,8 +29,10 @@
 二、分离版（程序本体 + 离线语言包）
 
 1. 先解压「程序本体」到任意文件夹；
-2. 再解压「离线语言包」到同一个文件夹；
-3. 语言包会生成 bin\models；
+2. 取「离线语言包」：它在固定的「离线语言包」Release 里
+   （github.com/ZLPJKL/kuangyi/releases/tag/models）。
+   模型没变化时不会随程序版本重复上传，所以最新版本的 Assets 里可能看不到它；
+3. 把离线语言包解压到同一个文件夹，会生成 bin\models；
 4. 确认路径：
 
    bin\KuangYi.exe

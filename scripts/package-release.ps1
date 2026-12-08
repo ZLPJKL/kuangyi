@@ -15,6 +15,9 @@
     文档只有 docs/ 一个来源；脚本会校验 bin\KuangYi.exe 与三份说明的头部版本，
     对不上只警告不中断（方便临时打调试包）。
 
+    离线语言包不在这里上传：它固定在 tag 为 models 的 Release 里，只有模型 SHA 变了才替换。
+    -ModelsZip 的作用只是把它的哈希算进 SHA256SUMS.txt，所以每版都能给用户一份完整校验。
+
 .EXAMPLE
     pwsh scripts/package-release.ps1
 

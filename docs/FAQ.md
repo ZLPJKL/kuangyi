@@ -12,6 +12,8 @@
 
 模型文件名固定为 `KuangYi-models.zip`，不随程序版本变化。模型内容未变化时不需要重新下载。
 
+离线语言包固定放在 [tag 为 `models` 的 Release](https://github.com/ZLPJKL/kuangyi/releases/tag/models)。模型没变化时不会随程序版本重复上传，所以在某些版本的 Assets 里看不到它是正常的，去这个固定 Release 取即可；设置里的「下载离线语言包」也会自动找到它。
+
 ## SmartScreen 提示未知发布者
 
 当前是绿色压缩包，没有代码签名。确认文件来自本仓库 Release 后，可选择「更多信息 → 仍要运行」。

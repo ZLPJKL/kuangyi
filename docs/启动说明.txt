@@ -14,6 +14,8 @@
      bin\KuangYi.exe
      bin\models\en-zh\...
    即 models 必须位于 bin 里面、和 bin\KuangYi.exe 同级。
+   离线语言包在固定的「离线语言包」Release（tag: models）；
+   模型没变化时不会随程序版本重复上传，所以最新版本里可能没有它。
 
 2. 使用
    按 F2，或点控制窗口里的「框选翻译 (F2)」。

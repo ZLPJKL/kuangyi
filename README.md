@@ -8,11 +8,16 @@
 
 ## 下载
 
-从 [最新 Release](https://github.com/ZLPJKL/kuangyi/releases/latest) 的 **Assets** 下载：
+**程序本体**从 [最新 Release](https://github.com/ZLPJKL/kuangyi/releases/latest) 的 **Assets** 下载：
 
 - 程序本体：`KuangYi-*-win-x64.zip`（约 85 MB）
-- 离线语言包：`KuangYi-models.zip`（约 1.2 GB，固定文件名）
 - 校验文件：`SHA256SUMS.txt`
+
+**离线语言包**放在固定的 [离线语言包 Release](https://github.com/ZLPJKL/kuangyi/releases/tag/models)：
+
+- `KuangYi-models.zip`（约 1.2 GB，固定文件名）
+
+模型没变化时不会随程序版本重复上传，所以较新的版本里可能看不到模型包，去上面那个固定 Release 取即可；设置里的「下载离线语言包」也会自动找到它。
 
 解压程序本体到任意文件夹；把 `KuangYi-models.zip` 解压到该文件夹下的 `bin` 内，确保最终存在 `bin\models\...` 且与 `bin\KuangYi.exe` 同级。没有语言包也能启动，但离线翻译不可用。
 
