@@ -33,6 +33,28 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+function Resolve-Dotnet {
+    $candidates = @()
+    $command = Get-Command dotnet -ErrorAction SilentlyContinue
+    if ($null -ne $command) {
+        $candidates += $command.Source
+    }
+    $candidates += (Join-Path $env:LOCALAPPDATA "dotnet-sdk10\dotnet.exe")
+    $candidates += (Join-Path $env:LOCALAPPDATA "dotnet-sdk8\dotnet.exe")
+    $candidates += "C:\Program Files\dotnet\dotnet.exe"
+
+    foreach ($candidate in ($candidates | Select-Object -Unique)) {
+        if (-not (Test-Path -LiteralPath $candidate)) {
+            continue
+        }
+        $sdks = & $candidate --list-sdks 2>$null
+        if ($LASTEXITCODE -eq 0 -and $sdks) {
+            return $candidate
+        }
+    }
+    return $null
+}
+
 $root = Split-Path -Parent $PSScriptRoot
 Push-Location $root
 
@@ -115,12 +137,29 @@ try {
         }
     }
 
-    # 3. 启动器
+    # 3. 启动器：从 tools/KuangYi.Launcher 现场编译，不再依赖某个压缩包里的旧 exe
+    $launcherProject = Join-Path $root "tools\KuangYi.Launcher\KuangYi.Launcher.csproj"
+    $builtLauncher = Join-Path $root "tools\KuangYi.Launcher\bin\$Configuration\net40\框译.exe"
+
+    if (-not $Launcher -and (Test-Path -LiteralPath $launcherProject)) {
+        $dotnet = Resolve-Dotnet
+        if ($dotnet) {
+            & $dotnet build $launcherProject -c $Configuration -v quiet --nologo | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                throw "启动器编译失败：$launcherProject"
+            }
+        }
+        elseif (-not (Test-Path -LiteralPath $builtLauncher)) {
+            throw "找不到 .NET SDK，且启动器尚未编译过，无法打包。"
+        }
+    }
+
     if (-not $Launcher) {
         $candidates = @()
         if ($env:KUANGYI_LAUNCHER) {
             $candidates += $env:KUANGYI_LAUNCHER
         }
+        $candidates += $builtLauncher
         $candidates += (Join-Path $root "tools\launcher\框译.exe")
         $candidates += (Join-Path (Split-Path $root -Parent) "框译.exe")
         foreach ($candidate in $candidates) {
@@ -132,7 +171,7 @@ try {
     }
 
     if (-not $Launcher -or -not (Test-Path -LiteralPath $Launcher)) {
-        throw "找不到启动器 框译.exe。用 -Launcher <路径> 指定，或放到 tools\launcher\框译.exe。"
+        throw "找不到启动器 框译.exe。用 -Launcher <路径> 指定，或确认 tools/KuangYi.Launcher 能编译。"
     }
     Copy-Item -LiteralPath $Launcher -Destination (Join-Path $staging "框译.exe") -Force
 

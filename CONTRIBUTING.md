@@ -47,6 +47,12 @@ restore → build → KuangYi.Tests
 - 其余文档（`FAQ.md`、`启动说明.txt`、`术语表说明.txt`、`离线模型.md`）只供仓库阅读与发布包使用。
 - 版本发布说明写在 `docs/release-notes-vX.Y.Z.md`，发布时作为 GitHub Release 正文。
 
+## 启动器
+
+`tools/KuangYi.Launcher` 生成发布包根目录的「框译.exe」，只负责转交给 `bin\KuangYi.exe`。
+它**故意锁定 .NET Framework 4.0 与 C# 7.3**：这是 Win10/11 自带的运行时，不需要用户另装。
+不要把它「升级」到 net10.0——那样启动器会变成唯一的前置依赖，自包含发布也就失去意义了。
+
 ## 模型与许可证
 
 模型和第三方组件遵循各自许可证，见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
