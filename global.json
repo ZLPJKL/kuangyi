@@ -1,0 +1,7 @@
+{
+  "sdk": {
+    "version": "10.0.100",
+    "rollForward": "latestFeature",
+    "errorMessage": "需要 .NET SDK 10.0 或更高版本才能构建框译。"
+  }
+}

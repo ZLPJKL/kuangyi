@@ -112,7 +112,6 @@ public sealed class SettingsService
 		s.HistoryLimit = Math.Clamp(s.HistoryLimit, 10, 500);
 		s.HistoryDays = Math.Clamp(s.HistoryDays, 1, 3650);
 		s.FavoriteLimit = Math.Clamp(s.FavoriteLimit, 1, 50);
-		s.ResultFontSize = Math.Clamp(s.ResultFontSize, 10.0, 28.0);
 		return s;
 	}
 

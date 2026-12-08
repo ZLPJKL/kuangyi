@@ -1,0 +1,26 @@
+# 框译代码风格约定
+# 不设置 end_of_line：仓库依赖 core.autocrlf，由 Git 统一处理换行。
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cs,csx}]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+[*.{csproj,props,targets,sln,json,yml,yaml,xaml}]
+indent_style = space
+indent_size = 2
+
+[*.{md,txt}]
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = false
+
+[*.ps1]
+indent_style = space
+indent_size = 4

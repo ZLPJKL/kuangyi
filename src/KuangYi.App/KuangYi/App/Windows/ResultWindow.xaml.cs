@@ -294,7 +294,7 @@ public partial class ResultWindow : Window, IComponentConnector
 			if (translationOutcome.Success)
 			{
 				TranslationResult result = translationOutcome.Result;
-				if ((object)result != null)
+				if (result is not null)
 				{
 					string translated = TextFormatter.Reflow(glossary.Restore(result.Text, prepared.Replacements), target);
 					TranslationResult restored = new TranslationResult(translated, result.ProviderId, result.ProviderName, result.IsOffline);

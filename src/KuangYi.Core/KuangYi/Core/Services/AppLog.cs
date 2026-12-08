@@ -32,7 +32,7 @@ public static class AppLog
 			{
 				Directory.CreateDirectory(AppPaths.LogDir);
 				string logFile = AppPaths.LogFile;
-				if (File.Exists(logFile) && new FileInfo(logFile).Length > 2097152)
+				if (File.Exists(logFile) && new FileInfo(logFile).Length > MaxBytes)
 				{
 					string destFileName = logFile + ".1";
 					File.Move(logFile, destFileName, overwrite: true);
