@@ -7,11 +7,14 @@ body:
     attributes:
       value: |
         请先搜索已有 Issue。日志位置：`%LOCALAPPDATA%\KuangYi\logs\app.log`
+        更方便的做法：设置 → 历史与启动 → 数据管理 → 「导出诊断包」，
+        它会把版本、系统信息、OCR 与模型清单和日志打成一个 zip，直接拖进下面的日志栏即可。
+        诊断包不含模型权重、历史正文和 API Key。
   - type: input
     id: version
     attributes:
       label: 框译版本
-      placeholder: 1.2.0
+      placeholder: 1.3.0
     validations:
       required: true
   - type: input

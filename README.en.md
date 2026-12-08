@@ -8,7 +8,7 @@ A lightweight Windows screen-capture translator. Press `F2`, drag a region, and 
 
 From the [latest release](https://github.com/ZLPJKL/kuangyi/releases/latest) **Assets**:
 
-- Application: `KuangYi-*-win-x64.zip` (~89 MB)
+- Application: `KuangYi-*-win-x64.zip` (~85 MB)
 - Offline models: `KuangYi-models.zip` (~1.2 GB, stable filename)
 - Checksums: `SHA256SUMS.txt`
 
@@ -17,13 +17,13 @@ Unzip the application into any folder; unzip `KuangYi-models.zip` into its `bin`
 ## Features
 
 - `F2` region capture with multi-monitor support and live size feedback.
-- Windows OCR with dark-background inversion, contrast enhancement, auto-crop and three quality modes.
+- Windows OCR with per-line merging for mixed Chinese/English, dark-background inversion, contrast enhancement, auto-crop and three quality modes.
 - Live region translation with a visible border around the captured area.
 - Clipboard image/text, image files, and drag-and-drop input.
 - Batch translation for images and PDF pages, with CSV export.
 - Original/translation cards, language switching, copy, pin, always-on-top, font size and opacity.
 - Translation cache, editable glossary with CSV import/export, history and favorites.
-- First-run wizard, offline model downloader, local data cleanup and settings export/import.
+- First-run wizard, offline model downloader, local data cleanup, settings export/import and a one-click diagnostics bundle.
 
 ## Data and privacy
 

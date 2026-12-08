@@ -37,6 +37,16 @@ CI 会执行：
 restore → build → KuangYi.Tests
 ```
 
+## 文档
+
+用户文档统一放在 `docs/`：
+
+- `免责声明.txt`、`DeepL注册及使用教程.txt`、`LibreTranslate自建教程.txt`
+  由 `KuangYi.App.csproj` 通过 `Content` 链接复制到输出目录，程序运行时从程序目录读取。
+  **不要在 `src/` 下再放一份副本**，否则两边会走样。
+- 其余文档（`FAQ.md`、`启动说明.txt`、`术语表说明.txt`、`离线模型.md`）只供仓库阅读与发布包使用。
+- 版本发布说明写在 `docs/release-notes-vX.Y.Z.md`，发布时作为 GitHub Release 正文。
+
 ## 模型与许可证
 
 模型和第三方组件遵循各自许可证，见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
