@@ -88,11 +88,16 @@ public sealed class OcrService
 		List<(OcrEngine Engine, string Tag)> engines = CreateEngines(preferred);
 		OcrOutput best = null;
 		double bestScore = double.NegativeInfinity;
-		bool settled = false;
-		foreach (BitmapSource item in list)
+		List<Candidate> currentCandidates = new List<Candidate>();
+		List<Candidate>? bestCandidates = null;
+		for (int variant = 0; variant < list.Count; variant++)
 		{
+			currentCandidates.Clear();
+			bool improved = false;
+			BitmapSource item = list[variant];
 			using SoftwareBitmap softwareBitmap = ToSoftwareBitmap(item);
-			foreach (var item2 in engines)
+			IEnumerable<(OcrEngine Engine, string Tag)> variantEngines = ((variant == 0 || best == null) ? engines : engines.Where((e) => string.Equals(e.Tag, best.LanguageTag, StringComparison.OrdinalIgnoreCase)));
+			foreach (var item2 in variantEngines)
 			{
 				var (ocrEngine, tag) = item2;
 				ct.ThrowIfCancellationRequested();
@@ -114,26 +119,35 @@ public sealed class OcrService
 				string text = string.Join("\n\n", list2).Trim();
 				if (text.Length != 0)
 				{
-					(double score, bool confident) = Score(text, tag);
+					double score = Score(text, tag).Value;
+					currentCandidates.Add(new Candidate(tag, BuildLineOptions(ocrResult, code), score));
 					OcrOutput ocrOutput = new OcrOutput(text, tag, lines, list2, ConfidenceFromScore(score));
 					if (score > bestScore)
 					{
 						bestScore = score;
 						best = ocrOutput;
-					}
-					if (confident)
-					{
-						settled = true;
-						break;
+						improved = true;
 					}
 				}
 			}
-			if (settled)
+			if (improved)
 			{
-				break;
+				bestCandidates = new List<Candidate>(currentCandidates);
 			}
 		}
-		return best ?? new OcrOutput(string.Empty, preferred ?? string.Empty, Array.Empty<string>());
+		if (best == null)
+		{
+			return new OcrOutput(string.Empty, preferred ?? string.Empty, Array.Empty<string>());
+		}
+		if (bestCandidates != null)
+		{
+			OcrOutput? merged = MergeMixedScript(bestCandidates, best);
+			if (merged != null)
+			{
+				return merged;
+			}
+		}
+		return best;
 	}
 
 	private static SoftwareBitmap ToSoftwareBitmap(BitmapSource image)
@@ -496,6 +510,187 @@ public sealed class OcrService
 		return list3.Where((string p) => p.Length > 0).ToList();
 	}
 
+
+	private readonly record struct LineOption(string Text, double Top, double Bottom, double Left, double Right, double Coverage);
+
+	private sealed record Candidate(string Tag, List<LineOption> Lines, double Score);
+
+	/// <summary>
+	/// 把整图识别结果拆成逐行候选，并计算「词框覆盖度」：一行里各词宽度之和 /
+	/// 该行左右边界跨度。读对语言的引擎能把整行铺满，读错语言的引擎只能捞出零碎几段，
+	/// 覆盖度因此天然偏低，这正是混排时逐行择优要用的判据。
+	/// </summary>
+	private static List<LineOption> BuildLineOptions(OcrResult result, string code)
+	{
+		List<LineOption> list = new List<LineOption>();
+		foreach (OcrLine line in result.Lines)
+		{
+			string text = OcrTextNormalizer.CleanLine(line.Text.Trim(), code);
+			if (text.Length == 0)
+			{
+				continue;
+			}
+			double left = double.MaxValue;
+			double top = double.MaxValue;
+			double right = double.MinValue;
+			double bottom = double.MinValue;
+			double covered = 0.0;
+			foreach (OcrWord word in line.Words)
+			{
+				Rect boundingRect = word.BoundingRect;
+				if (boundingRect.Width <= 0.0)
+				{
+					continue;
+				}
+				left = Math.Min(left, boundingRect.Left);
+				top = Math.Min(top, boundingRect.Top);
+				right = Math.Max(right, boundingRect.Right);
+				bottom = Math.Max(bottom, boundingRect.Bottom);
+				covered += boundingRect.Width;
+			}
+			if (left == double.MaxValue)
+			{
+				continue;
+			}
+			double width = right - left;
+			double coverage = ((width > 0.0) ? Math.Min(2.0, covered / width) : 0.0);
+			list.Add(new LineOption(text, top, bottom, left, right, coverage));
+		}
+		return list;
+	}
+
+	/// <summary>
+	/// 行匹配度：纵向与横向的重叠比例各按较窄的那一侧算，取两者较小值。
+	/// 不用交并比，因为读错语言的引擎往往只框住一行里的一小段，
+	/// 小框落在大框里时交并比会很低，但那恰恰是同一行。
+	/// </summary>
+	private static double MatchScore(LineOption a, LineOption b)
+	{
+		double overlapY = Math.Min(a.Bottom, b.Bottom) - Math.Max(a.Top, b.Top);
+		if (overlapY <= 0.0)
+		{
+			return 0.0;
+		}
+		double heightA = a.Bottom - a.Top;
+		double heightB = b.Bottom - b.Top;
+		if (heightA <= 0.0 || heightB <= 0.0)
+		{
+			return 0.0;
+		}
+		double vertical = overlapY / Math.Min(heightA, heightB);
+		if (vertical < 0.5)
+		{
+			return 0.0;
+		}
+		double overlapX = Math.Min(a.Right, b.Right) - Math.Max(a.Left, b.Left);
+		if (overlapX <= 0.0)
+		{
+			return 0.0;
+		}
+		double widthA = a.Right - a.Left;
+		double widthB = b.Right - b.Left;
+		if (widthA <= 0.0 || widthB <= 0.0)
+		{
+			return 0.0;
+		}
+		double horizontal = overlapX / Math.Min(widthA, widthB);
+		return Math.Min(vertical, horizontal);
+	}
+
+	/// <summary>
+	/// 中英混排时整图只会保留单一语言引擎的结果，另一半会变成乱码。
+	/// 这里对同一张图多个引擎的逐行结果做合并：以得分最高的引擎为骨架，
+	/// 每一行若另一个引擎的对应行覆盖度明显更高，就改用那一行。
+	/// 一行都没换掉时返回 null，保证纯语言图片走原路径、结果完全不变。
+	/// </summary>
+	private static OcrOutput? MergeMixedScript(List<Candidate> candidates, OcrOutput fallback)
+	{
+		List<Candidate> usable = candidates.Where((Candidate c) => c.Lines.Count > 0).OrderByDescending((Candidate c) => c.Score).ToList();
+		if (usable.Count < 2 || usable.Select((Candidate c) => c.Tag).Distinct<string>(StringComparer.OrdinalIgnoreCase).Count() < 2)
+		{
+			return null;
+		}
+
+		Candidate primary = usable[0];
+		List<Candidate> others = usable.Skip(1).Take(2).ToList();
+		List<(string Text, double Top, double Bottom)> picked = new List<(string, double, double)>();
+		bool swapped = false;
+		foreach (LineOption line in primary.Lines)
+		{
+			LineOption chosen = line;
+			foreach (Candidate other in others)
+			{
+				LineOption best = default(LineOption);
+				double bestOverlap = 0.0;
+				bool found = false;
+				foreach (LineOption option in other.Lines)
+				{
+					double overlap = MatchScore(line, option);
+					if (overlap > bestOverlap)
+					{
+						bestOverlap = overlap;
+						best = option;
+						found = true;
+					}
+				}
+				if (found && bestOverlap >= 0.5 && best.Coverage > chosen.Coverage * 1.25 && best.Text.Length >= 2)
+				{
+					chosen = best;
+					swapped = true;
+				}
+			}
+			picked.Add((chosen.Text, line.Top, line.Bottom));
+		}
+
+		if (!swapped)
+		{
+			return null;
+		}
+
+		List<string> paragraphs = GroupBoxes(picked);
+		string text = string.Join("\n\n", paragraphs).Trim();
+		if (text.Length == 0)
+		{
+			return null;
+		}
+		return new OcrOutput(text, fallback.LanguageTag, picked.Select(((string Text, double Top, double Bottom) p) => p.Text).ToList(), paragraphs, fallback.Confidence);
+	}
+
+	private static List<string> GroupBoxes(List<(string Text, double Top, double Bottom)> items)
+	{
+		if (items.Count == 0)
+		{
+			return new List<string>();
+		}
+		if (items.Count == 1)
+		{
+			return new List<string> { items[0].Text };
+		}
+		items.Sort(((string Text, double Top, double Bottom) a, (string Text, double Top, double Bottom) b) => a.Top.CompareTo(b.Top));
+		List<double> list = (from h in items.Where(((string Text, double Top, double Bottom) e) => e.Bottom > e.Top).Select(((string Text, double Top, double Bottom) e) => e.Bottom - e.Top)
+			orderby h
+			select h).ToList();
+		double num = ((list.Count > 0) ? list[list.Count / 2] : 16.0);
+		double num2 = Math.Max(5.0, num * 0.55);
+		List<string> list2 = new List<string>();
+		List<string> list3 = new List<string>();
+		double num3 = items[0].Top;
+		foreach (var item in items)
+		{
+			if (list3.Count > 0 && item.Top - num3 > num2)
+			{
+				list2.Add(OcrTextNormalizer.JoinLines(list3));
+				list3.Clear();
+			}
+			list3.Add(item.Text);
+			num3 = Math.Max(num3, item.Bottom);
+		}
+		if (list3.Count > 0)
+		{
+			list2.Add(OcrTextNormalizer.JoinLines(list3));
+		}
+		return list2.Where((string p) => p.Length > 0).ToList();
+	}
 
 	private static (double Value, bool Confident) Score(string text, string availableTag)
 	{

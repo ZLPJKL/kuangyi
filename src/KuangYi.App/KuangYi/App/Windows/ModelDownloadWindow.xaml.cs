@@ -38,7 +38,11 @@ public partial class ModelDownloadWindow : Window
         try
         {
             string url = await FindModelUrlAsync(_cts.Token);
-            StatusText.Text = "正在下载…";
+            StatusText.Text = "正在获取语言包大小…";
+            long? remoteSize = await ProbeSizeAsync(url, _cts.Token);
+            StatusText.Text = remoteSize is > 0
+                ? $"离线语言包共 {remoteSize.Value / 1024.0 / 1024.0:F0} MB，开始下载…"
+                : "正在下载…";
             string temp = Path.Combine(Path.GetTempPath(), "kuangyi-models-" + Guid.NewGuid().ToString("N") + ".zip");
             using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
             using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, _cts.Token);
@@ -103,6 +107,25 @@ public partial class ModelDownloadWindow : Window
                 StartButton.Content = "重试";
             }
         }
+    }
+
+    private static async Task<long?> ProbeSizeAsync(string url, CancellationToken ct)
+    {
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+            using var request = new HttpRequestMessage(HttpMethod.Head, url);
+            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            if (response.IsSuccessStatusCode)
+            {
+                return response.Content.Headers.ContentLength;
+            }
+        }
+        catch
+        {
+        }
+
+        return null;
     }
 
     private static async Task<string> FindModelUrlAsync(CancellationToken ct)

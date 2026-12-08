@@ -481,9 +481,35 @@ public partial class SettingsWindow : Window, IComponentConnector
 		}
 	}
 
-	private void ImportSettings_Click(object sender, RoutedEventArgs e)
+	private void ExportDiagnostics_Click(object sender, RoutedEventArgs e)
 	{
-		var dialog = new Microsoft.Win32.OpenFileDialog
+		var dialog = new Microsoft.Win32.SaveFileDialog
+		{
+			Title = "导出诊断包",
+			Filter = "压缩包|*.zip|所有文件|*.*",
+			FileName = "kuangyi-diagnostics-" + KuangYi.Core.BuildVersion.Number + "-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".zip",
+			AddExtension = true,
+			DefaultExt = ".zip"
+		};
+		if (dialog.ShowDialog(this) != true)
+		{
+			return;
+		}
+
+		try
+		{
+			DiagnosticsService.Create(dialog.FileName);
+			ShowStatus("诊断包已导出：" + dialog.FileName);
+		}
+		catch (Exception ex)
+		{
+			AppLog.Error("export diagnostics failed", ex);
+			ShowError("导出失败：" + ex.Message);
+		}
+	}
+
+	private void ImportSettings_Click(object sender, RoutedEventArgs e)
+	{		var dialog = new Microsoft.Win32.OpenFileDialog
 		{
 			Title = "导入框译设置",
 			Filter = "JSON 文件|*.json|所有文件|*.*",

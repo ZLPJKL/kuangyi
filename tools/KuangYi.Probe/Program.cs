@@ -7,6 +7,8 @@ using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 using KuangYi.App.Services;
 using KuangYi.Core.Models;
+using KuangYi.Core.Offline;
+using KuangYi.Core.Services;
 using KuangYi.Core.Services.Translation;
 
 namespace KuangYi.Probe;
@@ -19,15 +21,42 @@ internal static class Program
         var service = new OcrService();
         Console.WriteLine("windows-ocr languages: " + string.Join(", ", service.AvailableLanguageTags));
 
-        if (args.Length > 0 && File.Exists(args[0]))
+        string? imagePath = null;
+        string? modelsRoot = null;
+        string? diagnosticsPath = null;
+        for (var i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--models" && i + 1 < args.Length)
+            {
+                modelsRoot = args[++i];
+            }
+            else if (args[i] == "--diagnostics" && i + 1 < args.Length)
+            {
+                diagnosticsPath = args[++i];
+            }
+            else if (imagePath == null && File.Exists(args[i]))
+            {
+                imagePath = args[i];
+            }
+        }
+
+        if (diagnosticsPath != null)
+        {
+            DiagnosticsService.Create(diagnosticsPath);
+            Console.WriteLine("diagnostics written: " + Path.GetFullPath(diagnosticsPath));
+            return 0;
+        }
+
+        if (imagePath != null)
         {
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
-            image.UriSource = new Uri(Path.GetFullPath(args[0]));
+            image.UriSource = new Uri(Path.GetFullPath(imagePath));
             image.EndInit();
             image.Freeze();
 
+            OcrOutput? autoOutput = null;
             foreach (var language in new string?[] { null, "en", "zh", "ja", "ko", "ru" })
             {
                 try
@@ -35,11 +64,20 @@ internal static class Program
                     var probe = await service.RecognizeAsync(image, language, CancellationToken.None);
                     Console.WriteLine($"[{language ?? "auto"}] tag={probe.LanguageTag} lines={probe.Lines.Count}");
                     Console.WriteLine(probe.Text.Length > 300 ? probe.Text[..300] : probe.Text);
+                    if (language == null)
+                    {
+                        autoOutput = probe;
+                    }
                 }
                 catch (OcrLanguageUnavailableException ex)
                 {
                     Console.WriteLine($"[{language}] missing pack: {ex.LanguageCode}");
                 }
+            }
+
+            if (modelsRoot != null && autoOutput != null)
+            {
+                await TranslateProbeAsync(autoOutput.Text, modelsRoot);
             }
 
             return 0;
@@ -114,6 +152,32 @@ internal static class Program
         }
 
         return string.IsNullOrWhiteSpace(result.Text) ? 1 : 0;
+    }
+
+    private static async Task TranslateProbeAsync(string text, string modelsRoot)
+    {
+        Console.WriteLine();
+        Console.WriteLine("--- offline translation ---");
+        try
+        {
+            using var provider = new OfflineModelProvider(modelsRoot);
+            Console.WriteLine("directions: " + string.Join(", ", provider.InstalledDirections));
+            var source = LanguageDetector.Detect(text).Language.Code;
+            var result = await provider.TranslateAsync(new TranslationRequest(text, source, "zh"), CancellationToken.None);
+            if (result == null)
+            {
+                Console.WriteLine("translation: (no offline route)");
+                return;
+            }
+
+            Console.WriteLine("route: " + result.ProviderName);
+            Console.WriteLine("translation:");
+            Console.WriteLine(result.Text.Length > 500 ? result.Text[..500] : result.Text);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("translation probe failed: " + ex.Message);
+        }
     }
 
     [DllImport("gdi32.dll")]

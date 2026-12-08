@@ -284,9 +284,12 @@
                                         <Button Content="导出设置" Style="{StaticResource GhostButton}" Margin="0,0,6,6" Click="ExportSettings_Click" />
                                         <Button Content="导入设置" Style="{StaticResource GhostButton}" Margin="0,0,6,6" Click="ImportSettings_Click" />
                                         <Button Content="备份术语表" Style="{StaticResource GhostButton}" Margin="0,0,6,6" Click="BackupGlossary_Click" />
+                                        <Button Content="导出诊断包" Style="{StaticResource GhostButton}" Margin="0,0,6,6" Click="ExportDiagnostics_Click" />
                                     </WrapPanel>
                                     <TextBlock Text="导出设置包含 API Key（DPAPI 加密，仅当前 Windows 用户可解密），请妥善保管。"
                                                Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                    <TextBlock Text="诊断包含版本、系统信息、OCR 与模型清单和日志，不含模型权重、历史正文与 API Key。"
+                                               Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,2,0,0" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>

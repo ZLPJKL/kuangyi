@@ -27,6 +27,8 @@ public partial class LiveTranslationWindow : Window
     private bool _initializing;
     private bool _busy;
     private bool _paused;
+    private ulong _lastFrameSignature;
+    private bool _hasFrameSignature;
 
     public LiveTranslationWindow(Int32Rect region)
     {
@@ -86,6 +88,15 @@ public partial class LiveTranslationWindow : Window
             _cts = new CancellationTokenSource();
             var ct = _cts.Token;
             BitmapSource image = App.Current.Capture.CaptureRegion(_region);
+            ulong signature = FrameSignature.Compute(image);
+            if (_hasFrameSignature && signature == _lastFrameSignature)
+            {
+                StatusText.Text = $"实时 · {DateTime.Now:HH:mm:ss} · 画面未变化";
+                return;
+            }
+
+            _lastFrameSignature = signature;
+            _hasFrameSignature = true;
             var settings = App.Current.Settings;
             string sourceMode = _sourceMode;
             var ocr = await App.Current.Ocr.RecognizeAsync(
@@ -245,6 +256,7 @@ public partial class LiveTranslationWindow : Window
         _targetCode = (TargetLangCombo.SelectedItem as LanguageInfo)?.Code
                       ?? Languages.DefaultTargetForCurrentSystem();
         _lastOcrText = string.Empty;
+        _hasFrameSignature = false;
         await RefreshAsync();
     }
 
