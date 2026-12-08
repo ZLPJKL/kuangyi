@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -139,9 +140,10 @@ public sealed class OcrService
 		List<(OcrEngine Engine, string Tag)> engines = CreateEngines(preferred);
 		OcrOutput best = null;
 		double bestScore = double.NegativeInfinity;
+		bool settled = false;
 		foreach (BitmapSource item in list)
 		{
-			using SoftwareBitmap softwareBitmap = await DecodeSoftwareBitmapAsync(item);
+			using SoftwareBitmap softwareBitmap = ToSoftwareBitmap(item);
 			foreach (var item2 in engines)
 			{
 				var (ocrEngine, tag) = item2;
@@ -164,32 +166,39 @@ public sealed class OcrService
 				string text = string.Join("\n\n", list2).Trim();
 				if (text.Length != 0)
 				{
-					double num = Score(text, tag);
-					OcrOutput ocrOutput = new OcrOutput(text, tag, lines, list2, ConfidenceFromScore(num));
-					if (num > bestScore)
+					(double score, bool confident) = Score(text, tag);
+					OcrOutput ocrOutput = new OcrOutput(text, tag, lines, list2, ConfidenceFromScore(score));
+					if (score > bestScore)
 					{
-						bestScore = num;
+						bestScore = score;
 						best = ocrOutput;
 					}
+					if (confident)
+					{
+						settled = true;
+						break;
+					}
 				}
+			}
+			if (settled)
+			{
+				break;
 			}
 		}
 		return best ?? new OcrOutput(string.Empty, preferred ?? string.Empty, Array.Empty<string>());
 	}
 
-	private static async Task<SoftwareBitmap> DecodeSoftwareBitmapAsync(BitmapSource image)
+	private static SoftwareBitmap ToSoftwareBitmap(BitmapSource image)
 	{
-		byte[] value = EncodePng(image);
-		using InMemoryRandomAccessStream stream = new InMemoryRandomAccessStream();
-		using (DataWriter writer = new DataWriter(stream))
+		BitmapSource source = image;
+		if (source.Format != PixelFormats.Pbgra32)
 		{
-			writer.WriteBytes(value);
-			await writer.StoreAsync();
-			await writer.FlushAsync();
-			writer.DetachStream();
+			source = new FormatConvertedBitmap(source, PixelFormats.Pbgra32, null, 0.0);
 		}
-		stream.Seek(0uL);
-		return await (await global::Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(stream)).GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied);
+		int stride = source.PixelWidth * 4;
+		byte[] pixels = new byte[stride * source.PixelHeight];
+		source.CopyPixels(pixels, stride, 0);
+		return SoftwareBitmap.CreateCopyFromBuffer(pixels.AsBuffer(), BitmapPixelFormat.Bgra8, source.PixelWidth, source.PixelHeight, BitmapAlphaMode.Premultiplied);
 	}
 
 	private static bool NeedsInvertedCopy(BitmapSource image)
@@ -679,13 +688,13 @@ public sealed class OcrService
 		}
 	}
 
-	private static double Score(string text, string availableTag)
+	private static (double Value, bool Confident) Score(string text, string availableTag)
 	{
 		ScriptCounts scriptCounts = ScriptCounts.Analyze(text);
 		int num = scriptCounts.Han + scriptCounts.Kana + scriptCounts.Hangul + scriptCounts.Cyrillic + scriptCounts.Latin;
 		if (num == 0)
 		{
-			return -1.0;
+			return (-1.0, false);
 		}
 		string text2 = CodeOf(availableTag);
 		double num2 = text2 switch
@@ -700,15 +709,8 @@ public sealed class OcrService
 		double num4 = Math.Min(1.0, (double)num / 80.0) * 0.35;
 		double num5 = ((num < 12) ? 0.35 : 0.0);
 		DetectionResult detectionResult = LanguageDetector.Detect(text);
-		double num6;
-		if (detectionResult.IsConfident)
-		{
-			num6 = (string.Equals(detectionResult.Language.Code, text2, StringComparison.OrdinalIgnoreCase) ? 0.35 : (-0.3));
-		}
-		else
-		{
-			num6 = 0.0;
-		}
+		bool sameLanguage = detectionResult.IsConfident && string.Equals(detectionResult.Language.Code, text2, StringComparison.OrdinalIgnoreCase);
+		double num6 = (detectionResult.IsConfident ? (sameLanguage ? 0.35 : (-0.3)) : 0.0);
 		double num7 = ((!string.Equals(text2, "en", StringComparison.OrdinalIgnoreCase) && num2 >= 0.55) ? 0.3 : 0.0);
 		bool flag = scriptCounts.Kana >= 1 && scriptCounts.Latin <= 20 && scriptCounts.Kana + scriptCounts.Han >= 4 && text.Length <= 1200;
 		if (string.Equals(text2, "ja", StringComparison.OrdinalIgnoreCase) & flag)
@@ -727,7 +729,8 @@ public sealed class OcrService
 		{
 			num7 += 0.5;
 		}
-		return num2 + num4 + num6 + num7 - num3 - num5;
+		bool confident = sameLanguage && num2 >= 0.9 && num >= 20;
+		return (num2 + num4 + num6 + num7 - num3 - num5, confident);
 	}
 
 	private static double ConfidenceFromScore(double score)
@@ -788,15 +791,6 @@ public sealed class OcrService
 		TransformedBitmap transformedBitmap = new TransformedBitmap(image, new ScaleTransform(num, num));
 		transformedBitmap.Freeze();
 		return transformedBitmap;
-	}
-
-	private static byte[] EncodePng(BitmapSource image)
-	{
-		PngBitmapEncoder pngBitmapEncoder = new PngBitmapEncoder();
-		pngBitmapEncoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image));
-		using MemoryStream memoryStream = new MemoryStream();
-		pngBitmapEncoder.Save(memoryStream);
-		return memoryStream.ToArray();
 	}
 
 	private static string NormalizeTag(string code)
