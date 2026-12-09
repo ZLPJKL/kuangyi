@@ -31,7 +31,8 @@ param(
     [string]$Output = "artifacts/release",
     [string]$Launcher,
     [string]$ModelsZip,
-    [switch]$SkipPublish
+    [switch]$SkipPublish,
+    [switch]$InstallLocal
 )
 
 $ErrorActionPreference = "Stop"
@@ -232,6 +233,12 @@ try {
     Write-Host ("大小：{0} MB，文件 {1} 个" -f $zipSize, $fileCount)
     Write-Host "校验：$sumsPath"
     Write-Host "SHA256：$zipHash"
+
+    # 打完之后顺手把本机安装目录也升上去，省得手动解压
+    if ($InstallLocal) {
+        Write-Host ""
+        & (Join-Path $PSScriptRoot "update-local-install.ps1") -Source $staging
+    }
 }
 finally {
     Pop-Location

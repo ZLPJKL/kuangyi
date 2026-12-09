@@ -65,6 +65,17 @@ restore → build → KuangYi.Tests
 
 3. 推 `main` 与 tag，建 Release，挂 `KuangYi-vX.Y.Z-win-x64.zip` 和 `SHA256SUMS.txt`。
 
+**本机安装目录跟着一起更新**：打包时加 `-InstallLocal`，脚本会在出包后自动把本机那份
+框译升级到新版本——停掉旧实例、备份旧 `bin`、换新程序、把 `models` 搬回来（不重下）、
+更新说明文档、重新启动、清理备份。版本已经相同就跳过，任何一步失败都会自动还原。
+
+```pwsh
+pwsh scripts/package-release.ps1 -ModelsZip "..\发行包\KuangYi-models.zip" -InstallLocal
+```
+
+单独跑也可以：`pwsh scripts/update-local-install.ps1`（加 `-Force` 强制重装，
+`-NoLaunch` 不重启）。默认安装目录是仓库的上一级。
+
 **离线语言包只在模型真的变了才更新。** 不要把 1.16 GB 的模型包往每个版本重复上传：
 它固定在 tag 为 `models` 的那个 Release 里（程序的「下载离线语言包」会先查最新版、
 再扫最近 10 个 Release、最后回落到这个固定地址）。只有 SHA256 变化时才替换那一个文件，
