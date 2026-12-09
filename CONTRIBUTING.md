@@ -84,6 +84,21 @@ pwsh scripts/package-release.ps1 -ModelsZip "..\发行包\KuangYi-models.zip" -I
 普通版本的 `SHA256SUMS.txt` 里仍然列出模型包的哈希（`-ModelsZip` 只是算哈希、不上传），
 这样用户从固定 Release 取模型后，也能和版本内的校验文件对上。
 
+## 自检清单
+
+改完别急着说“好了”，先自己过一遍：
+
+- [ ] `dotnet build KuangYi.sln -c Release --no-incremental`：0 错误；警告数不超过改动前，
+      有新增就说明原因或者先修掉
+- [ ] `dotnet run --project tests/KuangYi.Tests -c Release --no-build`：全部通过
+- [ ] **PowerShell 先小范围验证再批量跑**：数组切片、管道、`-Include` 这类容易写错的地方，
+      先用一行数据或单个文件试一次，确认输出对了再对全仓执行。
+      命令报错就修到跑通再往下走，别把半成品结果当结论
+- [ ] 动过界面：实际打开点一遍——有没有重复入口、点不动的按钮、错位的排版
+- [ ] 动过文档或链接：相对链接逐个确认目标文件存在
+- [ ] 发版之后：Release 资产 digest 与 `SHA256SUMS.txt` 对得上、CI 绿、
+      本机已由 `update-local-install.ps1` 升到同一版本
+
 ## 模型与许可证
 
 模型和第三方组件遵循各自许可证，见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
