@@ -246,26 +246,15 @@ public sealed class OfflineModelProvider : ITranslationProvider, IDisposable
 
 	private void Release(string directory)
 	{
-		bool flag = false;
 		lock (_gate)
 		{
 			if (_active.TryGetValue(directory, out var value) && value > 0)
 			{
 				_active[directory] = value - 1;
-				value--;
 			}
-			if (value == 0 && _loaded.TryGetValue(directory, out MarianModel value2) && value2.IsMultilingual)
-			{
-				value2.Dispose();
-				_loaded.Remove(directory);
-				_active.Remove(directory);
-				_lastUsed.Remove(directory);
-				flag = true;
-			}
-		}
-		if (flag)
-		{
-			Task.Run((Action)TrimProcessMemory);
+			// 多语模型（m2m100，约 600 MB）以前用完就卸载，导致日/韩/中之间的每一次翻译
+			// 都要重新加载整份权重，实测每次多花 2.5 秒左右。现在让它和别的模型一样
+			// 走空闲超时：闲置 90 秒或被 MaxCachedModels 挤出时才释放。
 		}
 	}
 

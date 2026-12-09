@@ -7,7 +7,7 @@ namespace KuangYi.Core;
 /// </summary>
 public static class BuildVersion
 {
-	public const string Number = "1.3.5";
+	public const string Number = "1.3.6";
 
-	public const string Number4 = "1.3.5.0";
+	public const string Number4 = "1.3.6.0";
 }
