@@ -116,7 +116,6 @@
 
             <Grid Grid.Row="4" Margin="16,8,16,12">
                 <TextBlock Name="StatusText" Style="{StaticResource CaptionText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                <Button Content="关闭" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" Click="Close_Click" />
             </Grid>
         </Grid>
     </Border>

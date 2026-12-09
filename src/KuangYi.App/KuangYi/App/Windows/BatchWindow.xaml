@@ -65,7 +65,6 @@
                     <ProgressBar Name="Progress" Width="180" Height="6" />
                     <TextBlock Name="StatusText" Style="{StaticResource CaptionText}" Margin="8,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
-                <Button Content="关闭" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" Click="Close_Click" />
             </Grid>
         </Grid>
     </Border>

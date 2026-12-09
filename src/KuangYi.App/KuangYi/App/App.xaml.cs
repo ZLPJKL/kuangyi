@@ -54,6 +54,9 @@ public partial class App : System.Windows.Application
 
 	public SettingsWindow? SettingsWindowInstance { get; private set; }
 
+	/// <summary>批量翻译窗复用同一个实例，避免连点开出多个窗口。</summary>
+	public BatchWindow? BatchWindowInstance { get; private set; }
+
 	public MainWindow? MainWindowInstance { get; private set; }
 
 	public async Task CaptureFromUiAsync()
@@ -494,6 +497,23 @@ public partial class App : System.Windows.Application
 			SettingsWindowInstance.Show();
 		}
 		SettingsWindowInstance.Activate();
+	}
+
+	public void ShowBatchWindow()
+	{
+		if (BatchWindowInstance == null)
+		{
+			BatchWindowInstance = new BatchWindow();
+			BatchWindowInstance.Closed += (object? _, EventArgs _) =>
+			{
+				BatchWindowInstance = null;
+			};
+		}
+		if (!BatchWindowInstance.IsVisible)
+		{
+			BatchWindowInstance.Show();
+		}
+		BatchWindowInstance.Activate();
 	}
 
 	public void ShowHistory()

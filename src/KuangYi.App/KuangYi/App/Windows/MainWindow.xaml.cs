@@ -92,7 +92,7 @@ public partial class MainWindow : Window, IComponentConnector
 
 	private void Batch_Click(object sender, RoutedEventArgs e)
 	{
-		new BatchWindow().Show();
+		App.Current.ShowBatchWindow();
 	}
 
 	private async void Live_Click(object sender, RoutedEventArgs e)
@@ -185,12 +185,12 @@ public partial class MainWindow : Window, IComponentConnector
 
 	private void Result_Click(object sender, RoutedEventArgs e)
 	{
+		if (App.Current.ResultWindowInstance == null)
+		{
+			App.Current.Tray.ShowBalloon("框译", "还没有翻译结果。按 F2 框选一次就会打开结果窗。");
+			return;
+		}
 		App.Current.ShowLastResult();
-	}
-
-	private void Exit_Click(object sender, RoutedEventArgs e)
-	{
-		App.Current.ExitApplication();
 	}
 
 	private void Close_Click(object sender, RoutedEventArgs e)

@@ -19,7 +19,7 @@
           <Button Content="✕" Style="{StaticResource GhostButton}" Padding="10,1" ToolTip="退出框译" Click="Close_Click" />
         </StackPanel>
       </Grid>
-      <TextBlock Grid.Row="1" Text="按 F2 框选屏幕区域，或把图片拖进来，也可以点击下方按钮。" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+      <TextBlock Grid.Row="1" Text="把图片拖进来，或者点下面的按钮开始。" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
       <Button Grid.Row="2" Content="框选翻译 (F2)" Style="{StaticResource PrimaryButton}" Padding="18,10" Margin="0,16,0,0" Click="Capture_Click" />
       <WrapPanel Grid.Row="3" Margin="0,10,0,0">
         <Button Content="剪贴板识别" Style="{StaticResource GhostButton}" ToolTip="识别剪贴板里的图片或文本（Ctrl+V）" Margin="0,0,6,4" Click="Clipboard_Click" />
@@ -33,7 +33,6 @@
           <Button Content="结果" Style="{StaticResource GhostButton}" Click="Result_Click" />
           <Button Content="历史" Style="{StaticResource GhostButton}" Click="History_Click" />
         </StackPanel>
-        <Button Content="退出" Style="{StaticResource GhostButton}" Foreground="{DynamicResource Danger}" HorizontalAlignment="Right" Click="Exit_Click" />
       </Grid>
     </Grid>
   </Border>

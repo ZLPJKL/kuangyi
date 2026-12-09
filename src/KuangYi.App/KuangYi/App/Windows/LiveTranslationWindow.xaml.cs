@@ -95,8 +95,6 @@ public partial class LiveTranslationWindow : Window
                 return;
             }
 
-            _lastFrameSignature = signature;
-            _hasFrameSignature = true;
             var settings = App.Current.Settings;
             string sourceMode = _sourceMode;
             var ocr = await App.Current.Ocr.RecognizeAsync(
@@ -104,6 +102,12 @@ public partial class LiveTranslationWindow : Window
                 string.Equals(sourceMode, "auto", StringComparison.OrdinalIgnoreCase) ? null : sourceMode,
                 settings.OcrQuality,
                 ct);
+
+            // 识别成功后才记下这一帧。如果 OCR 抛异常（比如语言包没装），
+            // 不能把签名存下来，否则同一画面会被判定为“未变化”，再也不重试。
+            _lastFrameSignature = signature;
+            _hasFrameSignature = true;
+
             if (string.IsNullOrWhiteSpace(ocr.Text))
             {
                 StatusText.Text = $"实时 · {DateTime.Now:HH:mm:ss} · 未识别到文字";
