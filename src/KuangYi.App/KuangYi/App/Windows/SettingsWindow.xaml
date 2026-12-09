@@ -115,7 +115,7 @@
                                         <TextBox Name="ResultHotkeyBox" IsReadOnly="True" Margin="0,0,8,0" PreviewKeyDown="ResultHotkeyBox_PreviewKeyDown" />
                                         <Button Grid.Column="1" Content="恢复默认" Style="{StaticResource GhostButton}" Click="ResetResultHotkey_Click" />
                                     </Grid>
-                                    <TextBlock Text="结果窗最小化后，按这个组合键可以再叫回来。默认 Ctrl+Alt+R。"
+                                    <TextBlock Text="结果窗最小化后，按这个组合键可以再叫回来。默认 Alt+Q，两键单手能按；也可以改成 F4 这类单键。"
                                                Style="{StaticResource CaptionText}" Margin="0,6,0,0" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>

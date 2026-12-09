@@ -264,7 +264,7 @@ public partial class SettingsWindow : Window, IComponentConnector
 
 	private void ResetResultHotkey_Click(object sender, RoutedEventArgs e)
 	{
-		ResultHotkeyBox.Text = "Ctrl+Alt+R";
+		ResultHotkeyBox.Text = "Alt+Q";
 		ErrorText.Text = string.Empty;
 	}
 

@@ -29,7 +29,7 @@ public sealed class HotkeyService : IDisposable
 
 	public bool IsRegistered => _captureRegistered;
 
-	public string ResultGesture { get; private set; } = "Ctrl+Alt+R";
+	public string ResultGesture { get; private set; } = "Alt+Q";
 
 	public string? LastResultError { get; private set; }
 

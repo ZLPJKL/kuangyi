@@ -69,7 +69,15 @@ public sealed class SettingsService
 	{
 		s.SchemaVersion = 1;
 		s.Hotkey = (string.IsNullOrWhiteSpace(s.Hotkey) ? "F2" : s.Hotkey.Trim());
-		s.ResultHotkey = (string.IsNullOrWhiteSpace(s.ResultHotkey) ? "Ctrl+Alt+R" : s.ResultHotkey.Trim());
+		// 显示结果的热键默认用两键组合，三键单手按不出来。
+		// 1.3.3 曾经把 Ctrl+Alt+R 作为默认值，这里把那段旧默认值迁到新默认值；
+		// 只有值恰好等于旧默认值时才迁移，用户自己改过的组合不受影响。
+		s.ResultHotkey = (string.IsNullOrWhiteSpace(s.ResultHotkey) ? "Alt+Q" : s.ResultHotkey.Trim());
+		if (string.Equals(s.ResultHotkey, "Ctrl+Alt+R", StringComparison.OrdinalIgnoreCase)
+			|| string.Equals(s.ResultHotkey, "Alt+R", StringComparison.OrdinalIgnoreCase))
+		{
+			s.ResultHotkey = "Alt+Q";
+		}
 		string text = s.Theme?.Trim().ToLowerInvariant();
 		string theme;
 		if (text == "black")

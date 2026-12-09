@@ -41,6 +41,7 @@ var settingsPath = Path.Combine(root, "settings.json");
 var settingsService = new SettingsService(settingsPath);
 var defaults = settingsService.Load();
 Check("默认热键 F2", defaults.Hotkey == "F2");
+Check("默认结果热键 Alt+Q（两键，单手可按）", defaults.ResultHotkey == "Alt+Q", defaults.ResultHotkey);
 Check("默认纯白主题", defaults.Theme == "White");
 Check("默认历史 50/30", defaults.HistoryLimit == 50 && defaults.HistoryDays == 30);
 Check("收藏上限 50", defaults.FavoriteLimit == 50);
@@ -57,6 +58,14 @@ var clamped = SettingsService.Normalize(new AppSettings { HistoryLimit = 99999, 
 Check("历史上限夹取", clamped.HistoryLimit is >= 10 and <= 500);
 Check("天数夹取", clamped.HistoryDays >= 1);
 Check("收藏上限不超过 50", clamped.FavoriteLimit == 50);
+
+// 旧默认值要迁移到新默认值，用户自己改过的组合不能被动
+Check("旧默认 Ctrl+Alt+R 迁移到 Alt+Q",
+    SettingsService.Normalize(new AppSettings { ResultHotkey = "Ctrl+Alt+R" }).ResultHotkey == "Alt+Q");
+Check("自定义结果热键保持不变",
+    SettingsService.Normalize(new AppSettings { ResultHotkey = "Ctrl+Shift+F9" }).ResultHotkey == "Ctrl+Shift+F9");
+Check("空结果热键回落 Alt+Q",
+    SettingsService.Normalize(new AppSettings { ResultHotkey = "  " }).ResultHotkey == "Alt+Q");
 
 var brokenPath = Path.Combine(root, "broken.json");
 File.WriteAllText(brokenPath, "{ not json");
