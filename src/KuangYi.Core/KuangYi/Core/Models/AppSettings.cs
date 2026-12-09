@@ -6,6 +6,9 @@ public sealed class AppSettings
 
 	public string Hotkey { get; set; } = "F2";
 
+	/// <summary>把最小化的翻译结果窗重新叫出来。</summary>
+	public string ResultHotkey { get; set; } = "Ctrl+Alt+R";
+
 	public string Theme { get; set; } = "White";
 
 	public string SourceLanguage { get; set; } = "auto";

@@ -95,6 +95,7 @@
                             <Border Style="{StaticResource SectionCard}">
                                 <StackPanel>
                                     <TextBlock Text="全局热键" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="框选翻译" Style="{StaticResource CaptionText}" Margin="0,2,0,4" />
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -104,6 +105,17 @@
                                         <Button Grid.Column="1" Content="恢复默认" Style="{StaticResource GhostButton}" Click="ResetHotkey_Click" />
                                     </Grid>
                                     <TextBlock Text="点击输入框后按下新组合键。字母或数字热键必须带修饰键；F2 为默认值。"
+                                               Style="{StaticResource CaptionText}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                    <TextBlock Text="显示翻译结果" Style="{StaticResource CaptionText}" Margin="0,12,0,4" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Name="ResultHotkeyBox" IsReadOnly="True" Margin="0,0,8,0" PreviewKeyDown="ResultHotkeyBox_PreviewKeyDown" />
+                                        <Button Grid.Column="1" Content="恢复默认" Style="{StaticResource GhostButton}" Click="ResetResultHotkey_Click" />
+                                    </Grid>
+                                    <TextBlock Text="结果窗最小化后，按这个组合键可以再叫回来。默认 Ctrl+Alt+R。"
                                                Style="{StaticResource CaptionText}" Margin="0,6,0,0" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>

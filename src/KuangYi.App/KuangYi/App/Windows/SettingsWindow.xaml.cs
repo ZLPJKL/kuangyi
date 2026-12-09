@@ -70,6 +70,7 @@ public partial class SettingsWindow : Window, IComponentConnector
 		_initializing = true;
 		AppSettings settings = App.Current.Settings;
 		HotkeyBox.Text = settings.Hotkey;
+		ResultHotkeyBox.Text = settings.ResultHotkey;
 		ThemeCombo.SelectedIndex = (string.Equals(settings.Theme, "Black", StringComparison.OrdinalIgnoreCase) ? 1 : (string.Equals(settings.Theme, "Auto", StringComparison.OrdinalIgnoreCase) ? 2 : 0));
 		ResultFontSlider.Value = settings.ResultFontSize;
 		ResultOpacitySlider.Value = settings.ResultOpacity;
@@ -248,11 +249,40 @@ public partial class SettingsWindow : Window, IComponentConnector
 		ErrorText.Text = string.Empty;
 	}
 
+	private void ResultHotkeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
+	{
+		if (e.Key != Key.Tab)
+		{
+			e.Handled = true;
+			if (!HotkeyGesture.IsModifierKey(e.Key) && e.Key != Key.None)
+			{
+				ResultHotkeyBox.Text = HotkeyGesture.Format(e.Key, Keyboard.Modifiers);
+				ErrorText.Text = string.Empty;
+			}
+		}
+	}
+
+	private void ResetResultHotkey_Click(object sender, RoutedEventArgs e)
+	{
+		ResultHotkeyBox.Text = "Ctrl+Alt+R";
+		ErrorText.Text = string.Empty;
+	}
+
 	private void Save_Click(object sender, RoutedEventArgs e)
 	{
 		if (!HotkeyGesture.TryParse(HotkeyBox.Text, out ParsedHotkey _, out string error))
 		{
 			ShowError(error ?? "快捷键无效");
+			return;
+		}
+		if (!HotkeyGesture.TryParse(ResultHotkeyBox.Text, out ParsedHotkey _, out string? resultHotkeyError))
+		{
+			ShowError("显示翻译结果的快捷键无效：" + (resultHotkeyError ?? "无法识别"));
+			return;
+		}
+		if (string.Equals(HotkeyBox.Text.Trim(), ResultHotkeyBox.Text.Trim(), StringComparison.OrdinalIgnoreCase))
+		{
+			ShowError("两个热键不能用同一个组合");
 			return;
 		}
 		if (!int.TryParse(HistoryLimitBox.Text.Trim(), out var result) || result < 10 || result > 500)
@@ -281,6 +311,7 @@ public partial class SettingsWindow : Window, IComponentConnector
 		}
 		AppSettings appSettings = App.Current.Settings.Clone();
 		appSettings.Hotkey = HotkeyBox.Text.Trim();
+		appSettings.ResultHotkey = ResultHotkeyBox.Text.Trim();
 		AppSettings appSettings2 = appSettings;
 		string theme;
 		if (ThemeCombo.SelectedIndex == 1)
@@ -323,12 +354,15 @@ public partial class SettingsWindow : Window, IComponentConnector
 		StartupService.SetEnabled(appSettings.StartWithWindows);
 		if (!App.Current.Hotkey.IsRegistered)
 		{
-			ShowError("设置已保存，但热键注册失败：" + App.Current.Hotkey.LastError);
+			ShowError("设置已保存，但框选热键注册失败：" + App.Current.Hotkey.LastError);
+			return;
 		}
-		else
+		if (!App.Current.Hotkey.IsResultRegistered)
 		{
-			Hide();
+			ShowError("设置已保存，但「显示翻译结果」的热键注册失败：" + App.Current.Hotkey.LastResultError + "。可以换一个组合键。");
+			return;
 		}
+		Hide();
 	}
 
 	private async void TestOnline_Click(object sender, RoutedEventArgs e)

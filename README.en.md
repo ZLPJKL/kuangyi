@@ -59,6 +59,7 @@ The model pack is not re-uploaded when it has not changed, so newer release page
 | Force a specific wording | Settings → Translation → Glossary |
 | Change hotkey, theme or languages | Settings → General |
 | Browse history and favorites | Main window → "History" |
+| Bring the result window back | Press `Ctrl+Alt+R` (changeable in Settings → General) |
 
 The result window can copy the translation, edit the source and re-run, stay on top, and adjust font size and opacity.
 

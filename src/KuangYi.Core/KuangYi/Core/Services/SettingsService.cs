@@ -69,6 +69,7 @@ public sealed class SettingsService
 	{
 		s.SchemaVersion = 1;
 		s.Hotkey = (string.IsNullOrWhiteSpace(s.Hotkey) ? "F2" : s.Hotkey.Trim());
+		s.ResultHotkey = (string.IsNullOrWhiteSpace(s.ResultHotkey) ? "Ctrl+Alt+R" : s.ResultHotkey.Trim());
 		string text = s.Theme?.Trim().ToLowerInvariant();
 		string theme;
 		if (text == "black")

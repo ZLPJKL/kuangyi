@@ -18,6 +18,8 @@ public sealed class TrayService : IDisposable
 
 	private readonly ToolStripMenuItem _captureItem;
 
+	private readonly ToolStripMenuItem _resultItem;
+
 	private readonly ToolStripMenuItem _pauseItem;
 
 	private Icon? _currentIcon;
@@ -73,8 +75,8 @@ public sealed class TrayService : IDisposable
 		{
 			ShowRequested?.Invoke(this, EventArgs.Empty);
 		};
-		ToolStripMenuItem resultItem = CreateItem("显示翻译结果", "\uE8A5");
-		resultItem.Click += (object? _, EventArgs _) =>
+		_resultItem = CreateItem("显示翻译结果", "\uE8A5");
+		_resultItem.Click += (object? _, EventArgs _) =>
 		{
 			ResultRequested?.Invoke(this, EventArgs.Empty);
 		};
@@ -112,7 +114,7 @@ public sealed class TrayService : IDisposable
 		_menu.Items.Add(header);
 		_menu.Items.Add(new ToolStripSeparator());
 		_menu.Items.Add(showItem);
-		_menu.Items.Add(resultItem);
+		_menu.Items.Add(_resultItem);
 		_menu.Items.Add(_captureItem);
 		_menu.Items.Add(liveItem);
 		_menu.Items.Add(historyItem);
@@ -141,6 +143,11 @@ public sealed class TrayService : IDisposable
 	public void SetHotkey(string gesture, bool registered)
 	{
 		_captureItem.Text = (registered ? ("框选翻译 (" + gesture + ")") : ("框选翻译 (" + gesture + "，注册失败)"));
+	}
+
+	public void SetResultHotkey(string gesture, bool registered)
+	{
+		_resultItem.Text = (registered ? ("显示翻译结果 (" + gesture + ")") : ("显示翻译结果 (" + gesture + "，注册失败)"));
 	}
 
 	private static ToolStripMenuItem CreateItem(string text, string glyph, bool accent = false, bool primary = false)

@@ -72,6 +72,7 @@ public static class DiagnosticsService
 			AppSettings settings = App.Current.Settings;
 			builder.AppendLine("theme=" + settings.Theme);
 			builder.AppendLine("hotkey=" + settings.Hotkey);
+			builder.AppendLine("result-hotkey=" + settings.ResultHotkey);
 			builder.AppendLine("source=" + settings.SourceLanguage);
 			builder.AppendLine("target=" + settings.TargetLanguage);
 			builder.AppendLine("local-only=" + settings.LocalOnly);

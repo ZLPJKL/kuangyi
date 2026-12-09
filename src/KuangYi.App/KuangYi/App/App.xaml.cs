@@ -385,12 +385,29 @@ public partial class App : System.Windows.Application
 				StartCaptureAsync();
 			}));
 		};
+		Hotkey.ResultPressed += (object? _, EventArgs _) =>
+		{
+			Dispatcher.BeginInvoke((Action)(() =>
+			{
+				ShowLastResult();
+			}));
+		};
 		bool flag = Hotkey.Register(Settings.Hotkey);
 		Tray.SetHotkey(Settings.Hotkey, flag);
 		if (!flag)
 		{
 			Tray.ShowBalloon("框译", Settings.Hotkey + " 注册失败：" + Hotkey.LastError + "。请在设置中改用组合键。", ToolTipIcon.Warning);
 			ShowStartupNotice("快捷键不可用", $"全局快捷键 {Settings.Hotkey} 注册失败：{Hotkey.LastError}。\n\n" + "通常是有其他程序占用了该按键。请右键托盘中的“框译”图标 → 设置，改用 Ctrl+Alt+F2 等组合键。");
+		}
+		bool resultHotkey = Hotkey.RegisterResult(Settings.ResultHotkey);
+		Tray.SetResultHotkey(Settings.ResultHotkey, resultHotkey);
+		if (!resultHotkey)
+		{
+			AppLog.Warn("result hotkey unavailable: " + Settings.ResultHotkey + " / " + Hotkey.LastResultError);
+			if (flag)
+			{
+				Tray.ShowBalloon("框译", Settings.ResultHotkey + " 注册失败：" + Hotkey.LastResultError + "。可在 设置 → 通用 里换一个组合键。", ToolTipIcon.Warning);
+			}
 		}
 		DispatcherTimer trayTimer = new DispatcherTimer
 		{
@@ -402,7 +419,7 @@ public partial class App : System.Windows.Application
 			Tray.PromoteInNotificationArea();
 		};
 		trayTimer.Start();
-		AppLog.Info($"startup complete: hotkey={Settings.Hotkey} registered={flag} root={AppPaths.Root}");
+		AppLog.Info($"startup complete: hotkey={Settings.Hotkey} registered={flag} result-hotkey={Settings.ResultHotkey} registered={resultHotkey} root={AppPaths.Root}");
 		if (!Settings.FirstRunCompleted)
 		{
 			try
@@ -510,6 +527,12 @@ public partial class App : System.Windows.Application
 		{
 			Tray.ShowBalloon("框译", Settings.Hotkey + " 注册失败：" + Hotkey.LastError, ToolTipIcon.Warning);
 		}
+		bool resultHotkey = Hotkey.RegisterResult(Settings.ResultHotkey);
+		Tray.SetResultHotkey(Settings.ResultHotkey, resultHotkey);
+		if (!resultHotkey)
+		{
+			Tray.ShowBalloon("框译", Settings.ResultHotkey + " 注册失败：" + Hotkey.LastResultError, ToolTipIcon.Warning);
+		}
 	}
 
 	private async Task StartCaptureAsync()
@@ -577,10 +600,17 @@ public partial class App : System.Windows.Application
 			Hotkey.Unregister();
 			Tray.ShowBalloon("框译", "全局热键已暂停，可从托盘菜单恢复。");
 		}
-		else if (!Hotkey.Register(Settings.Hotkey))
+		else
 		{
-			Tray.ShowBalloon("框译", Settings.Hotkey + " 注册失败：" + Hotkey.LastError, ToolTipIcon.Warning);
-			_paused = false;
+			bool flag = Hotkey.Register(Settings.Hotkey);
+			Tray.SetHotkey(Settings.Hotkey, flag);
+			if (!flag)
+			{
+				Tray.ShowBalloon("框译", Settings.Hotkey + " 注册失败：" + Hotkey.LastError, ToolTipIcon.Warning);
+				_paused = false;
+			}
+			bool resultHotkey = Hotkey.RegisterResult(Settings.ResultHotkey);
+			Tray.SetResultHotkey(Settings.ResultHotkey, resultHotkey);
 		}
 		Tray.SetPaused(paused);
 	}
