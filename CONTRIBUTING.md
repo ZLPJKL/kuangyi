@@ -57,10 +57,10 @@ restore → build → KuangYi.Tests
 
 1. 改 `src/KuangYi.Core/Properties/BuildVersion.cs` 的版本号，补 `CHANGELOG.md` 与
    `docs/release-notes-vX.Y.Z.md`（发布说明就是 Release 正文）。
-2. 打包：
+2. 打包（模型没换时用 `-ModelsSha` 填已发布的哈希，本地不需要留 1.16 GB 的压缩包）：
 
    ```pwsh
-   pwsh scripts/package-release.ps1 -ModelsZip "..\发行包\KuangYi-models.zip"
+   pwsh scripts/package-release.ps1 -ModelsSha 308938D1D3B95C30621FC45457942518376CE95DD5A0EB1B41576ED4E86BD7B2
    ```
 
 3. 推 `main` 与 tag，建 Release，挂 `KuangYi-vX.Y.Z-win-x64.zip` 和 `SHA256SUMS.txt`。
@@ -70,7 +70,7 @@ restore → build → KuangYi.Tests
 更新说明文档、重新启动、清理备份。版本已经相同就跳过，任何一步失败都会自动还原。
 
 ```pwsh
-pwsh scripts/package-release.ps1 -ModelsZip "..\发行包\KuangYi-models.zip" -InstallLocal
+pwsh scripts/package-release.ps1 -ModelsSha 308938D1D3B95C30621FC45457942518376CE95DD5A0EB1B41576ED4E86BD7B2 -InstallLocal
 ```
 
 单独跑也可以：`pwsh scripts/update-local-install.ps1`（加 `-Force` 强制重装，
@@ -81,8 +81,9 @@ pwsh scripts/package-release.ps1 -ModelsZip "..\发行包\KuangYi-models.zip" -I
 再扫最近 10 个 Release、最后回落到这个固定地址）。只有 SHA256 变化时才替换那一个文件，
 并同步更新该 Release 的 `SHA256SUMS.txt`。
 
-普通版本的 `SHA256SUMS.txt` 里仍然列出模型包的哈希（`-ModelsZip` 只是算哈希、不上传），
-这样用户从固定 Release 取模型后，也能和版本内的校验文件对上。
+普通版本的 `SHA256SUMS.txt` 里仍然列出模型包的哈希，这样用户从固定 Release 取模型后，
+也能和版本内的校验文件对上。模型没换时用 `-ModelsSha <已发布哈希>` 直接写进去；
+只有模型真的更新了，才用 `-ModelsZip <本地压缩包>` 重新算一次（那时也要重新上传那一个文件）。
 
 ## 自检清单
 

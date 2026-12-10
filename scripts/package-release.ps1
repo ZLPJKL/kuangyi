@@ -16,7 +16,8 @@
     对不上只警告不中断（方便临时打调试包）。
 
     离线语言包不在这里上传：它固定在 tag 为 models 的 Release 里，只有模型 SHA 变了才替换。
-    -ModelsZip 的作用只是把它的哈希算进 SHA256SUMS.txt，所以每版都能给用户一份完整校验。
+    -ModelsZip 传本地压缩包时顺带算哈希；本地不保留那个 1.16 GB 包时，用 -ModelsSha 直接
+    写已发布的哈希，SHA256SUMS.txt 一样能和线上对得上。
 
 .EXAMPLE
     pwsh scripts/package-release.ps1
@@ -31,6 +32,7 @@ param(
     [string]$Output = "artifacts/release",
     [string]$Launcher,
     [string]$ModelsZip,
+    [string]$ModelsSha,
     [switch]$SkipPublish,
     [switch]$InstallLocal
 )
@@ -211,11 +213,23 @@ try {
     $zipHash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash
     $lines += "$zipHash  $zipName"
 
+    # 模型包只在模型变化时才存在本地；没变的时候用 -ModelsSha 直接写已发布的那个哈希，
+    # 这样既不用留 1.16 GB 的压缩包，校验文件也还对得上线上那份。
+    $modelsHash = $null
     if ($ModelsZip) {
         if (-not (Test-Path -LiteralPath $ModelsZip)) {
             throw "模型包不存在：$ModelsZip"
         }
         $modelsHash = (Get-FileHash -LiteralPath $ModelsZip -Algorithm SHA256).Hash
+    }
+    elseif ($ModelsSha) {
+        $modelsHash = $ModelsSha.Trim().ToUpperInvariant()
+        if ($modelsHash -notmatch '^[0-9A-F]{64}$') {
+            throw "-ModelsSha 需要 64 位十六进制：$ModelsSha"
+        }
+    }
+
+    if ($modelsHash) {
         $lines += "$modelsHash  KuangYi-models.zip"
         $lines += ""
         $lines += "离线模型为固定文件名，不随程序版本变化。"
