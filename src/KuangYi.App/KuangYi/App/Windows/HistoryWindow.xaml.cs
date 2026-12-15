@@ -210,7 +210,7 @@ public partial class HistoryWindow : Window, IComponentConnector
 		}
 		try
 		{
-			int value = await App.Current.HistoryStore.ExportCsvAsync(saveFileDialog.FileName, _favoritesOnly);
+			int value = await App.Current.HistoryStore.ExportCsvAsync(saveFileDialog.FileName, _favoritesOnly, SearchBox.Text);
 			MessageBox.Show($"已导出 {value} 条记录。", "框译", MessageBoxButton.OK, MessageBoxImage.Asterisk);
 		}
 		catch (Exception ex)

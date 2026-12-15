@@ -59,9 +59,18 @@ Check("历史上限夹取", clamped.HistoryLimit is >= 10 and <= 500);
 Check("天数夹取", clamped.HistoryDays >= 1);
 Check("收藏上限不超过 50", clamped.FavoriteLimit == 50);
 
-// 旧默认值要迁移到新默认值，用户自己改过的组合不能被动
-Check("旧默认 Ctrl+Alt+R 迁移到 Alt+Q",
-    SettingsService.Normalize(new AppSettings { ResultHotkey = "Ctrl+Alt+R" }).ResultHotkey == "Alt+Q");
+// 旧默认值只迁移一次（按 schemaVersion），之后用户自己选的组合必须原样保留
+var legacySettings = Path.Combine(root, "settings-legacy.json");
+File.WriteAllText(legacySettings, "{\"schemaVersion\":1,\"resultHotkey\":\"Ctrl+Alt+R\"}");
+Check("旧版本存档里的 Ctrl+Alt+R 迁移到 Alt+Q",
+    new SettingsService(legacySettings).Load().ResultHotkey == "Alt+Q");
+
+var customSettings = Path.Combine(root, "settings-custom.json");
+File.WriteAllText(customSettings, "{\"schemaVersion\":2,\"resultHotkey\":\"Alt+R\"}");
+Check("迁移过后的 Alt+R 不会被改回去",
+    new SettingsService(customSettings).Load().ResultHotkey == "Alt+R");
+Check("Normalize 不再篡改明确的组合",
+    SettingsService.Normalize(new AppSettings { ResultHotkey = "Ctrl+Alt+R" }).ResultHotkey == "Ctrl+Alt+R");
 Check("自定义结果热键保持不变",
     SettingsService.Normalize(new AppSettings { ResultHotkey = "Ctrl+Shift+F9" }).ResultHotkey == "Ctrl+Shift+F9");
 Check("空结果热键回落 Alt+Q",
@@ -121,6 +130,12 @@ Check("按原文搜索（大小写不敏感）", (await history.SearchAsync("GOO
 var exportPath = Path.Combine(root, "export.csv");
 var exported = await history.ExportCsvAsync(exportPath, favoritesOnly: false);
 Check("导出 CSV", exported > 0 && File.ReadAllText(exportPath).Contains("good morning"));
+
+var filteredPath = Path.Combine(root, "export-filtered.csv");
+var filteredCount = await history.ExportCsvAsync(filteredPath, favoritesOnly: false, query: "早上");
+var filteredText = File.ReadAllText(filteredPath);
+Check("导出遵守搜索词", filteredCount == 1 && filteredText.Contains("good morning") && !filteredText.Contains("plain-"),
+    $"count={filteredCount}");
 
 await history.ClearAsync(includeFavorites: false);
 var stats = await history.GetStatsAsync();

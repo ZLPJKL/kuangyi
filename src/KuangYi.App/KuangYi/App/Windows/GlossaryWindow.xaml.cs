@@ -71,9 +71,12 @@ public partial class GlossaryWindow : Window
 
         try
         {
-            _service.WriteRaw(EditorBox.Text);
+            // 导出只读，不该顺手把编辑框里的草稿写盘——否则「取消」也回不去。
+            string saved = _service.ReadRaw();
             _service.ExportCsv(dialog.FileName);
-            StatusText.Text = "已导出：" + dialog.FileName;
+            StatusText.Text = string.Equals(saved, EditorBox.Text, StringComparison.Ordinal)
+                ? "已导出：" + dialog.FileName
+                : "已导出（不含未保存的修改）：" + dialog.FileName;
         }
         catch (Exception ex)
         {

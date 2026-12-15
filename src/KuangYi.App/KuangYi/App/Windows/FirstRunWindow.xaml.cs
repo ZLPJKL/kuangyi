@@ -51,15 +51,17 @@ public partial class FirstRunWindow : Window
 
     private void HotkeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Tab)
+        // 按住 Alt 时 e.Key 是 Key.System，真正的键在 e.SystemKey。
+        Key key = (e.Key == Key.System ? e.SystemKey : e.Key);
+        if (key == Key.Tab)
         {
             return;
         }
 
         e.Handled = true;
-        if (!HotkeyGesture.IsModifierKey(e.Key) && e.Key != Key.None)
+        if (!HotkeyGesture.IsModifierKey(key) && key != Key.None)
         {
-            HotkeyBox.Text = HotkeyGesture.Format(e.Key, Keyboard.Modifiers);
+            HotkeyBox.Text = HotkeyGesture.Format(key, Keyboard.Modifiers);
         }
     }
 

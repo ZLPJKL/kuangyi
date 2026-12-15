@@ -35,10 +35,10 @@
             </Grid>
 
             <WrapPanel Grid.Row="1" Margin="0,12,0,8">
-                <Button Content="选择图片 / PDF" Style="{StaticResource GhostButton}" Margin="0,0,6,4" Click="OpenFiles_Click" />
+                <Button Name="OpenFilesButton" Content="选择图片 / PDF" Style="{StaticResource GhostButton}" Margin="0,0,6,4" Click="OpenFiles_Click" />
                 <Button Name="StartButton" Content="开始翻译" Style="{StaticResource PrimaryButton}" Padding="14,5" Margin="0,0,6,4" Click="Start_Click" />
                 <Button Content="导出 CSV" Style="{StaticResource GhostButton}" Margin="0,0,6,4" Click="Export_Click" />
-                <Button Content="清空列表" Style="{StaticResource GhostButton}" Margin="0,0,6,4" Click="Clear_Click" />
+                <Button Name="ClearButton" Content="清空列表" Style="{StaticResource GhostButton}" Margin="0,0,6,4" Click="Clear_Click" />
             </WrapPanel>
 
             <DataGrid Name="ItemsGrid"

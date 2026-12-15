@@ -237,15 +237,17 @@ public sealed class HistoryService
 		}
 	}
 
-	public async Task<int> ExportCsvAsync(string path, bool favoritesOnly, CancellationToken ct = default(CancellationToken))
+	public async Task<int> ExportCsvAsync(string path, bool favoritesOnly, string? query = null, CancellationToken ct = default(CancellationToken))
 	{
 		await _gate.WaitAsync(ct).ConfigureAwait(continueOnCapturedContext: false);
 		try
 		{
 			using SqliteConnection sqliteConnection = Open();
 			using SqliteCommand sqliteCommand = sqliteConnection.CreateCommand();
-			sqliteCommand.CommandText = "SELECT id, created_utc, source_lang, target_lang, source_text, target_text, provider, is_favorite, tags, thumb_path, elapsed_ms FROM entries WHERE ($favOnly = 0 OR is_favorite = 1) ORDER BY created_utc DESC, id DESC;";
+			// 和 SearchAsync 用同一套筛选：导出的是当前列表，而不是整个分类。
+			sqliteCommand.CommandText = "SELECT id, created_utc, source_lang, target_lang, source_text, target_text, provider, is_favorite, tags, thumb_path, elapsed_ms FROM entries\nWHERE ($favOnly = 0 OR is_favorite = 1)\n  AND ($q = '' OR instr(lower(source_text), lower($q)) > 0 OR instr(lower(target_text), lower($q)) > 0)\nORDER BY created_utc DESC, id DESC;";
 			sqliteCommand.Parameters.AddWithValue("$favOnly", favoritesOnly ? 1 : 0);
+			sqliteCommand.Parameters.AddWithValue("$q", (query ?? string.Empty).Trim());
 			List<HistoryEntry> list = Read(sqliteCommand);
 			StringBuilder stringBuilder = new StringBuilder();
 			stringBuilder.AppendLine("时间,源语言,目标语言,原文,译文,来源,收藏,标签");

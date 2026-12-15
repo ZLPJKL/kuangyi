@@ -41,6 +41,7 @@ public sealed class SettingsService
 				AppSettings? obj = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_path), JsonOptions) ?? new AppSettings();
 				obj.DeepLApiKey = SecretProtector.Unprotect(obj.DeepLApiKey);
 				obj.LibreTranslateApiKey = SecretProtector.Unprotect(obj.LibreTranslateApiKey);
+				Migrate(obj);
 				return Normalize(obj);
 			}
 			catch (Exception ex)
@@ -65,19 +66,30 @@ public sealed class SettingsService
 		}
 	}
 
-	public static AppSettings Normalize(AppSettings s)
+	/// <summary>
+	/// 一次性迁移。Normalize 每次读写都会跑，不能把“旧默认值”的判断放在那里——
+	/// 否则用户自己把热键选成 Alt+R / Ctrl+Alt+R 也会被当成旧默认值改回 Alt+Q。
+	/// </summary>
+	private static void Migrate(AppSettings s)
 	{
-		s.SchemaVersion = 1;
-		s.Hotkey = (string.IsNullOrWhiteSpace(s.Hotkey) ? "F2" : s.Hotkey.Trim());
-		// 显示结果的热键默认用两键组合，三键单手按不出来。
-		// 1.3.3 曾经把 Ctrl+Alt+R 作为默认值，这里把那段旧默认值迁到新默认值；
-		// 只有值恰好等于旧默认值时才迁移，用户自己改过的组合不受影响。
-		s.ResultHotkey = (string.IsNullOrWhiteSpace(s.ResultHotkey) ? "Alt+Q" : s.ResultHotkey.Trim());
+		if (s.SchemaVersion >= 2)
+		{
+			return;
+		}
+		// 1.3.3 的默认值是 Ctrl+Alt+R，1.3.4 短暂用过 Alt+R；统一迁到现在的默认 Alt+Q。
 		if (string.Equals(s.ResultHotkey, "Ctrl+Alt+R", StringComparison.OrdinalIgnoreCase)
 			|| string.Equals(s.ResultHotkey, "Alt+R", StringComparison.OrdinalIgnoreCase))
 		{
 			s.ResultHotkey = "Alt+Q";
 		}
+	}
+
+	public static AppSettings Normalize(AppSettings s)
+	{
+		s.SchemaVersion = 2;
+		s.Hotkey = (string.IsNullOrWhiteSpace(s.Hotkey) ? "F2" : s.Hotkey.Trim());
+		// 显示结果的热键默认用两键组合，三键单手按不出来。
+		s.ResultHotkey = (string.IsNullOrWhiteSpace(s.ResultHotkey) ? "Alt+Q" : s.ResultHotkey.Trim());
 		string text = s.Theme?.Trim().ToLowerInvariant();
 		string theme;
 		if (text == "black")

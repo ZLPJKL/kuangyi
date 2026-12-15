@@ -59,19 +59,24 @@ public partial class BatchWindow : Window
 
         _cts = new CancellationTokenSource();
         StartButton.IsEnabled = false;
+        OpenFilesButton.IsEnabled = false;
+        ClearButton.IsEnabled = false;
         Progress.Value = 0;
+        // 处理期间列表不许动；再快照一份，防止计数和下标对不上。
+        var rows = _rows.ToList();
+        int total = rows.Count;
         var pipeline = App.Current.Translations.CreatePipeline(App.Current.Settings);
         string target = string.IsNullOrEmpty(App.Current.Settings.TargetLanguage)
             ? Languages.DefaultTargetForCurrentSystem()
             : App.Current.Settings.TargetLanguage;
         try
         {
-            for (var i = 0; i < _rows.Count; i++)
+            for (var i = 0; i < total; i++)
             {
                 _cts.Token.ThrowIfCancellationRequested();
-                var row = _rows[i];
+                var row = rows[i];
                 row.Status = "处理中…";
-                StatusText.Text = $"正在处理 {i + 1} / {_rows.Count}";
+                StatusText.Text = $"正在处理 {i + 1} / {total}";
                 try
                 {
                     if (string.Equals(Path.GetExtension(row.Path), ".pdf", StringComparison.OrdinalIgnoreCase))
@@ -92,7 +97,7 @@ public partial class BatchWindow : Window
                     row.Status = "失败：" + ex.Message;
                 }
 
-                Progress.Value = (i + 1) * 100.0 / _rows.Count;
+                Progress.Value = (i + 1) * 100.0 / total;
             }
             StatusText.Text = "批量处理完成";
         }
@@ -105,7 +110,16 @@ public partial class BatchWindow : Window
             _cts?.Dispose();
             _cts = null;
             StartButton.IsEnabled = true;
+            OpenFilesButton.IsEnabled = true;
+            ClearButton.IsEnabled = true;
         }
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        // Alt+F4 等不经过 Close_Click 的关闭也要把批次停掉，否则窗口没了还在后台跑。
+        _cts?.Cancel();
+        base.OnClosing(e);
     }
 
     private async Task ProcessImageAsync(BatchRow row, TranslationPipeline pipeline, string target, CancellationToken ct)
@@ -143,6 +157,12 @@ public partial class BatchWindow : Window
                     continue;
                 }
 
+                if (!result.Ok)
+                {
+                    // 译文的位置放的是「翻译失败：…」的提示，不能算这一页成功
+                    hadFailure = true;
+                }
+
                 source.AppendLine(result.Source);
                 translated.AppendLine(result.Translation);
                 row.Status = $"PDF 第 {pageIndex + 1}/{document.PageCount} 页";
@@ -167,10 +187,12 @@ public partial class BatchWindow : Window
         var result = await RecognizeAndTranslateAsync(image, pipeline, target, ct);
         row.SourceText = result.Source;
         row.Translation = result.Translation;
-        row.Status = string.IsNullOrWhiteSpace(result.Source) ? "未识别到文字" : "完成";
+        row.Status = string.IsNullOrWhiteSpace(result.Source)
+            ? "未识别到文字"
+            : (result.Ok ? "完成" : "翻译失败");
     }
 
-    private async Task<(string Source, string Translation)> RecognizeAndTranslateAsync(
+    private async Task<(string Source, string Translation, bool Ok)> RecognizeAndTranslateAsync(
         BitmapSource image,
         TranslationPipeline pipeline,
         string target,
@@ -185,7 +207,7 @@ public partial class BatchWindow : Window
             ct);
         if (string.IsNullOrWhiteSpace(ocr.Text))
         {
-            return (string.Empty, string.Empty);
+            return (string.Empty, string.Empty, true);
         }
 
         string source = string.Equals(configured, "auto", StringComparison.OrdinalIgnoreCase)
@@ -194,7 +216,7 @@ public partial class BatchWindow : Window
         string formattedSource = TextFormatter.Reflow(ocr.Text, source);
         if (string.Equals(source, target, StringComparison.OrdinalIgnoreCase))
         {
-            return (formattedSource, "源语言与目标语言相同");
+            return (formattedSource, "源语言与目标语言相同", true);
         }
 
         var glossary = App.Current.Translations.Glossary;
@@ -212,14 +234,14 @@ public partial class BatchWindow : Window
             var cached = await App.Current.Translations.Cache.TryGetAsync(cacheKey, ct);
             if (cached != null)
             {
-                return (formattedSource, TextFormatter.Reflow(cached.Text, target));
+                return (formattedSource, TextFormatter.Reflow(cached.Text, target), true);
             }
         }
 
         var outcome = await pipeline.TranslateAsync(new TranslationRequest(prepared.Text, source, target), ct);
         if (!outcome.Success || outcome.Result == null)
         {
-            return (formattedSource, "翻译失败：" + (outcome.SummaryError ?? "没有可用翻译源"));
+            return (formattedSource, "翻译失败：" + (outcome.SummaryError ?? "没有可用翻译源"), false);
         }
 
         string translated = TextFormatter.Reflow(
@@ -235,7 +257,7 @@ public partial class BatchWindow : Window
                 ct);
         }
 
-        return (formattedSource, translated);
+        return (formattedSource, translated, true);
     }
 
     private static BitmapSource LoadImage(string path)

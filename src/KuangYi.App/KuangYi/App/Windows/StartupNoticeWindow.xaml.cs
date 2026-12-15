@@ -28,6 +28,11 @@ public partial class StartupNoticeWindow : Window, IComponentConnector
 			PositionNearTray();
 			_timer.Start();
 		};
+		Closed += (object? _, EventArgs _) =>
+		{
+			// Alt+F4 等方式关闭时也要停表，别让定时器继续持有已关闭的窗口。
+			_timer.Stop();
+		};
 	}
 
 	private void PositionNearTray()

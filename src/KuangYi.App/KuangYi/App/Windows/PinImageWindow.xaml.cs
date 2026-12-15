@@ -16,7 +16,9 @@ public partial class PinImageWindow : Window
         PreviewImage.Source = image;
         if (image.PixelWidth > 0 && image.PixelHeight > 0)
         {
-            double scale = Math.Min(1.0, 560.0 / image.PixelWidth);
+            // 宽、高都要按屏幕限制：竖长截图只压宽度的话，窗口高度能到两千多像素跑出屏幕。
+            double maxImageHeight = Math.Max(120.0, SystemParameters.WorkArea.Height - 140.0);
+            double scale = Math.Min(1.0, Math.Min(560.0 / image.PixelWidth, maxImageHeight / image.PixelHeight));
             Width = Math.Max(260, image.PixelWidth * scale + 36);
             Height = Math.Max(180, image.PixelHeight * scale + 70);
         }

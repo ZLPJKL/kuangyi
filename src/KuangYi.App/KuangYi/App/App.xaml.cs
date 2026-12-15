@@ -541,6 +541,14 @@ public partial class App : System.Windows.Application
 		Translations.ConfigureCache(Settings.CacheMaxEntries);
 		SettingsStore.Save(Settings);
 		ThemeService.Apply(Settings.Theme);
+		if (_paused)
+		{
+			// 暂停热键期间不要偷偷注册回去。只更新托盘上的文案，等用户点「恢复热键」时
+			// SetPaused(false) 才会用新设置注册。
+			Tray.SetHotkey(Settings.Hotkey, true);
+			Tray.SetResultHotkey(Settings.ResultHotkey, true);
+			return;
+		}
 		bool flag = Hotkey.Register(Settings.Hotkey);
 		Tray.SetHotkey(Settings.Hotkey, flag);
 		if (!flag)

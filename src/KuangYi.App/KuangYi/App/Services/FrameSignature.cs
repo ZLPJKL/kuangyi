@@ -41,7 +41,11 @@ internal static class FrameSignature
 			source.CopyPixels(new Int32Rect(0, y, width, 1), buffer, stride, 0);
 			for (int x = 0; x < stride; x += HorizontalStride)
 			{
+				// BGRA 四个字节里 B、G、R 都要算。只取 B 通道的话，黑底红字这种
+				// 蓝色恒为 0 的画面无论怎么变，签名都不会动。
 				hash = (hash ^ buffer[x]) * 1099511628211UL;
+				hash = (hash ^ buffer[x + 1]) * 1099511628211UL;
+				hash = (hash ^ buffer[x + 2]) * 1099511628211UL;
 			}
 		}
 

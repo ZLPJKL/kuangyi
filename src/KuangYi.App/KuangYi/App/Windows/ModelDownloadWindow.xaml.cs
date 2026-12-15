@@ -35,6 +35,7 @@ public partial class ModelDownloadWindow : Window
         OpenFolderButton.Visibility = Visibility.Collapsed;
         Progress.Value = 0;
         StatusText.Text = "正在查找最新语言包…";
+        string? tempCleanup = null;
         try
         {
             string url = await FindModelUrlAsync(_cts.Token);
@@ -44,6 +45,7 @@ public partial class ModelDownloadWindow : Window
                 ? $"离线语言包共 {remoteSize.Value / 1024.0 / 1024.0:F0} MB，开始下载…"
                 : "正在下载…";
             string temp = Path.Combine(Path.GetTempPath(), "kuangyi-models-" + Guid.NewGuid().ToString("N") + ".zip");
+            tempCleanup = temp;
             using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
             using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, _cts.Token);
             response.EnsureSuccessStatusCode();
@@ -99,6 +101,20 @@ public partial class ModelDownloadWindow : Window
         {
             _cts?.Dispose();
             _cts = null;
+            // 取消或失败时把没下完的 zip 删掉——它可能有 1.16 GB，不能留在 %TEMP% 里。
+            if (!_completed && tempCleanup != null)
+            {
+                try
+                {
+                    if (File.Exists(tempCleanup))
+                    {
+                        File.Delete(tempCleanup);
+                    }
+                }
+                catch
+                {
+                }
+            }
             StartButton.IsEnabled = true;
             CancelButton.Visibility = Visibility.Collapsed;
             if (!_completed)
